@@ -13,6 +13,7 @@ Last verified build: **passing** (`npm run build`, Next.js 16.5.1, Turbopack)
 
 - [x] Discovery, project definition, stack selection, architecture blueprint, design direction
 - [x] Local repository initialised; Next.js 16.5.1 scaffold
+- [x] **GitHub remote configured and initial commit pushed (verified)**
 - [x] Design tokens, type system (Fraunces / Instrument Sans / Geist Mono), base layer
 - [x] Root layout: metadata, skip link, header, footer, security headers
 - [x] Home page: hero, vehicle figures, design principles
@@ -20,7 +21,7 @@ Last verified build: **passing** (`npm run build`, Next.js 16.5.1, Turbopack)
 
 ## IN PROGRESS
 
-- [ ] GitHub remote creation and first push — **blocked on credentials**
+- [ ] M1 Design system: UI primitives (button, input, field, dialog) at `feat/design-system` — *awaiting go-ahead*
 
 ## UPCOMING
 
@@ -40,7 +41,7 @@ Last verified build: **passing** (`npm run build`, Next.js 16.5.1, Turbopack)
 
 | Date | Branch | Commit | Remote verified |
 | --- | --- | --- | --- |
-| 2026-12-14 | `main` | `chore: initialize project structure and development environment` (initial commit) | ❌ no remote configured |
+| 2026-12-14 | `main` | `chore: initialize project structure and development environment` (initial commit) | ✅ verified — `origin/main` = `4b7dc9a` |
 
 Branch strategy: `main` is the stable branch; each milestone ships on a
 `feat/*`, `test/*` or `chore/*` branch and merges once its checks pass.
