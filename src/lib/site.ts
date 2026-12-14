@@ -31,3 +31,29 @@ export const navigation: NavItem[] = [];
 
 /** Set once /book exists. Null keeps the header free of a dead CTA. */
 export const primaryCta: NavItem | null = null;
+
+/**
+ * Long-form chapters for the home scroll narrative. Qualitative on purpose —
+ * no figures that would need a source we do not have yet.
+ */
+export const narrative = [
+  {
+    index: "01",
+    kicker: "Silence",
+    title: "The quiet is not incidental.",
+    body: "A grand tourer is a room you sit in for six hours. Sealing, insulation and the absence of an engine note are designed together, so the cabin settles into a low, even hush that conversation does not have to rise above.",
+  },
+  {
+    index: "02",
+    kicker: "Weight",
+    title: "Mass is the enemy of feel.",
+    body: "Every bracket is drawn twice: once to do its job, once to do it with less material. Removing weight high in the car changes the way it turns far more than adding power ever will.",
+  },
+  {
+    index: "03",
+    kicker: "Scarcity",
+    title: "Volume stays small on purpose.",
+    body: "VELA is built to order by a small team, and signed at completion. The limit is not demand. It is the number of people who can build one properly.",
+  },
+] as const;
+

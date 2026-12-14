@@ -21,6 +21,9 @@ Last verified build: **passing** (`npm run build`, Next.js 16.5.1, Turbopack)
       for links) and self-labelling `Input` / `Textarea` / `FieldGroup` at
       `src/components/ui/`. Dialog is deferred to the native `<dialog>` element
       until a flow actually needs one.
+- [x] **M3 Scroll narrative:** Lenis smooth scroll synced to GSAP ScrollTrigger,
+      a reusable `Reveal`, and a chapters section whose hairline draws itself as
+      you read. No scroll-jacking; reduced motion drops Lenis and the line.
 - [x] **M2 3D foundation:** procedural VELA body and canopy lofted from a section
       table, smoothed as a matte clay maquette, four brand paints, wheel/brake
       assembly, progressive viewer with SVG fallback, WebGL probe and
@@ -30,11 +33,10 @@ Last verified build: **passing** (`npm run build`, Next.js 16.5.1, Turbopack)
 
 ## IN PROGRESS
 
-- [ ] M1 design system on `feat/design-system` — primitives done, pending review
+- [ ] M3 scroll narrative on `feat/scroll-narrative` — built, pending review
 
 ## UPCOMING
 
-- [ ] M3 Home cinematic scroll narrative
 - [ ] M4 Design exploration page with geometry-anchored hotspots
 - [ ] M5 Configurator with URL state and server-verified pricing
 - [ ] M6 Booking flow: data layer, validation, email, admin inbox
@@ -53,6 +55,7 @@ Last verified build: **passing** (`npm run build`, Next.js 16.5.1, Turbopack)
 | 2026-12-14 | `feat/3d-foundation` | `feat: procedural VELA body and progressive 3D hero viewer` | ✅ verified — `origin/feat/3d-foundation` = `6e962d6` |
 | 2026-12-14 | `feat/3d-foundation` | `feat: smooth clay body finish, wider canopy, clean nose` | ✅ verified — `origin/feat/3d-foundation` = `5e3eb05` |
 | 2026-12-15 | `feat/design-system` | `feat: button and text-field primitives` | ✅ verified — `origin/feat/design-system` = `43adea4` |
+| 2026-12-15 | `feat/scroll-narrative` | `feat: smooth scroll and chapter narrative` | pending push |
 
 Branch strategy: `main` is the stable branch; each milestone ships on a
 `feat/*`, `test/*` or `chore/*` branch and merges once its checks pass.

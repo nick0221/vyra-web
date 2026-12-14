@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 
+import { Reveal } from "@/components/motion/reveal";
+import { ChapterNarrative } from "@/components/site/chapter-narrative";
 import { VehicleViewer } from "@/components/three/vehicle-viewer";
 import { site } from "@/lib/site";
 
@@ -71,6 +73,8 @@ export default function HomePage() {
         </p>
       </section>
 
+      <ChapterNarrative />
+
       <section
         aria-labelledby="figures-heading"
         className="border-hairline mx-auto w-full max-w-[1440px] border-t px-6 py-16 md:px-10 lg:px-16"
@@ -78,17 +82,19 @@ export default function HomePage() {
         <h2 id="figures-heading" className="sr-only">
           Vehicle figures
         </h2>
-        <dl className="grid grid-cols-2 gap-x-8 gap-y-10 md:grid-cols-4">
-          {figures.map((figure) => (
-            <div key={figure.label} className="border-hairline border-t pt-4">
-              <dt className="label text-ash">{figure.label}</dt>
-              <dd className="spec-figure mt-3 flex items-baseline gap-1 text-3xl text-bone">
-                {figure.value}
-                <span className="label text-ash">{figure.unit}</span>
-              </dd>
-            </div>
-          ))}
-        </dl>
+        <Reveal>
+          <dl className="grid grid-cols-2 gap-x-8 gap-y-10 md:grid-cols-4">
+            {figures.map((figure) => (
+              <div key={figure.label} className="border-hairline border-t pt-4">
+                <dt className="label text-ash">{figure.label}</dt>
+                <dd className="spec-figure mt-3 flex items-baseline gap-1 text-3xl text-bone">
+                  {figure.value}
+                  <span className="label text-ash">{figure.unit}</span>
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </Reveal>
       </section>
 
       <section
@@ -110,25 +116,27 @@ export default function HomePage() {
             </p>
           </div>
 
-          <ol className="lg:col-span-7 lg:col-start-6">
-            {principles.map((principle) => (
-              <li key={principle.index} className="border-hairline border-t py-8 first:border-t-0 first:pt-0">
-                <div className="flex flex-col gap-4 md:flex-row md:gap-10">
-                  <span className="label w-8 shrink-0 text-copper-bright">
-                    {principle.index}
-                  </span>
-                  <div>
-                    <h3 className="font-display text-2xl tracking-[-0.01em]">
-                      {principle.title}
-                    </h3>
-                    <p className="mt-3 max-w-[54ch] text-base leading-relaxed text-ash">
-                      {principle.body}
-                    </p>
+          <Reveal className="lg:col-span-7 lg:col-start-6">
+            <ol>
+              {principles.map((principle) => (
+                <li key={principle.index} className="border-hairline border-t py-8 first:border-t-0 first:pt-0">
+                  <div className="flex flex-col gap-4 md:flex-row md:gap-10">
+                    <span className="label w-8 shrink-0 text-copper-bright">
+                      {principle.index}
+                    </span>
+                    <div>
+                      <h3 className="font-display text-2xl tracking-[-0.01em]">
+                        {principle.title}
+                      </h3>
+                      <p className="mt-3 max-w-[54ch] text-base leading-relaxed text-ash">
+                        {principle.body}
+                      </p>
+                    </div>
                   </div>
-                </div>
-              </li>
-            ))}
-          </ol>
+                </li>
+              ))}
+            </ol>
+          </Reveal>
         </div>
       </section>
     </>
