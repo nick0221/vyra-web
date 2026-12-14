@@ -52,7 +52,7 @@ Last verified build: **passing** (`npm run build`, Next.js 16.5.1, Turbopack)
 | 2026-12-14 | `main` | `chore: record verified GitHub remote in project tracker` | ✅ verified — `origin/main` = `e12dde1` |
 | 2026-12-14 | `feat/3d-foundation` | `feat: procedural VELA body and progressive 3D hero viewer` | ✅ verified — `origin/feat/3d-foundation` = `6e962d6` |
 | 2026-12-14 | `feat/3d-foundation` | `feat: smooth clay body finish, wider canopy, clean nose` | ✅ verified — `origin/feat/3d-foundation` = `5e3eb05` |
-| 2026-12-15 | `feat/design-system` | `feat: button and text-field primitives` | pending push |
+| 2026-12-15 | `feat/design-system` | `feat: button and text-field primitives` | ✅ verified — `origin/feat/design-system` = `43adea4` |
 
 Branch strategy: `main` is the stable branch; each milestone ships on a
 `feat/*`, `test/*` or `chore/*` branch and merges once its checks pass.
