@@ -1,0 +1,374 @@
+"use client";
+
+import { Canvas, useThree } from "@react-three/fiber";
+import { ContactShadows, Environment, Lightformer, OrbitControls } from "@react-three/drei";
+import { useEffect, useMemo } from "react";
+import * as THREE from "three";
+
+import {
+  BODY_SECTIONS,
+  GREENHOUSE_SECTIONS,
+  VEHICLE,
+  WHEEL_POSITIONS,
+  loftGeometry,
+} from "@/lib/vehicle/geometry";
+
+type Paint = { colour: string; metalness: number; roughness: number };
+
+/**
+ * With `frameloop="demand"` the canvas sizes itself after the first frame, which
+ * used to leave the scene blank until the visitor interacted. This forces a
+ * short burst of frames after mount so the first real paint always lands, then
+ * reports readiness so the SVG profile can crossfade out.
+ */
+function DemandBootstrap({ onReady }: { onReady?: () => void }) {
+  const invalidate = useThree((state) => state.invalidate);
+
+  useEffect(() => {
+    let frame = 0;
+    let remaining = 5;
+
+    const tick = () => {
+      invalidate();
+      remaining -= 1;
+      if (remaining > 0) {
+        frame = requestAnimationFrame(tick);
+      } else {
+        onReady?.();
+      }
+    };
+
+    frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
+  }, [invalidate, onReady]);
+
+  return null;
+}
+
+export const PAINTS: Record<string, Paint> = {
+  aerolite: { colour: "#d3cab7", metalness: 0.3, roughness: 0.46 },
+  basalt: { colour: "#38383c", metalness: 0.62, roughness: 0.42 },
+  copper: { colour: "#8f4523", metalness: 0.58, roughness: 0.46 },
+  verdant: { colour: "#26352e", metalness: 0.6, roughness: 0.42 },
+  sand: { colour: "#b09d83", metalness: 0.34, roughness: 0.5 },
+};
+
+/**
+ * One wheel. The group is rotated so the cylinder axis (local Y) points along
+ * world X; everything below is therefore described in the wheel's own frame:
+ * local +X is world up, local -Y is outboard on the right-hand side.
+ *
+ * The tyre is a lathed tube, not a capped cylinder — a capped cylinder would put
+ * a black disc across the wheel face and hide the rim behind it.
+ */
+function Wheel({ x, z, side }: { x: number; z: number; side: number }) {
+  const { wheelRadius: radius, wheelWidth: width } = VEHICLE;
+  const half = width / 2;
+
+  const tyreProfile = useMemo(
+    () =>
+      [
+        [0.245, -half],
+        [0.305, -half],
+        [0.332, -half + 0.035],
+        [radius, -half + 0.07],
+        [radius, half - 0.07],
+        [0.332, half - 0.035],
+        [0.305, half],
+        [0.245, half],
+      ].map(([r, y]) => new THREE.Vector2(r, y)),
+    [half, radius],
+  );
+
+  const spokes = useMemo(
+    () => Array.from({ length: 7 }, (_, i) => (i / 7) * Math.PI * 2),
+    [],
+  );
+
+  const face = -side * (half - 0.012);
+  const barrel = -side * (half - 0.07);
+
+  return (
+    <group position={[x, radius, z]} rotation={[0, 0, Math.PI / 2]}>
+      {/* Tyre */}
+      <mesh castShadow receiveShadow>
+        <latheGeometry args={[tyreProfile, 56]} />
+        <meshStandardMaterial color="#141312" roughness={0.95} metalness={0.03} />
+      </mesh>
+
+      {/* Rim barrel, open-ended so it does not cap the face */}
+      <mesh position={[0, barrel, 0]}>
+        <cylinderGeometry args={[0.245, 0.245, width * 0.72, 32, 1, true]} />
+        <meshStandardMaterial
+          color="#2f2c28"
+          roughness={0.45}
+          metalness={0.9}
+          side={THREE.DoubleSide}
+        />
+      </mesh>
+
+      {/* Brake disc, visible through the spokes */}
+      <mesh position={[0, -side * (half - 0.085), 0]}>
+        <cylinderGeometry args={[0.21, 0.21, 0.018, 40, 1]} />
+        <meshStandardMaterial color="#3b3833" roughness={0.5} metalness={0.85} />
+      </mesh>
+
+      {/* Rim lip */}
+      <mesh position={[0, face, 0]} rotation={[Math.PI / 2, 0, 0]}>
+        <torusGeometry args={[0.238, 0.017, 10, 56]} />
+        <meshStandardMaterial color="#d5d1c7" metalness={1} roughness={0.24} />
+      </mesh>
+
+      {/* Spokes */}
+      {spokes.map((angle) => (
+        <group key={angle} position={[0, face - side * 0.004, 0]} rotation={[0, angle, 0]}>
+          <mesh position={[radius * 0.37, 0, 0]}>
+            <boxGeometry args={[radius * 0.62, 0.026, 0.07]} />
+            <meshStandardMaterial color="#dcd8ce" metalness={1} roughness={0.26} />
+          </mesh>
+        </group>
+      ))}
+
+      {/* Hub */}
+      <mesh position={[0, face - side * 0.012, 0]}>
+        <cylinderGeometry args={[0.045, 0.05, 0.05, 24, 1]} />
+        <meshStandardMaterial color="#b9b6ae" metalness={1} roughness={0.28} />
+      </mesh>
+
+      {/* Caliper — copper is the only saturated colour on the car */}
+      <mesh position={[0.15, -side * (half - 0.085), 0]}>
+        <boxGeometry args={[0.09, 0.055, 0.15]} />
+        <meshStandardMaterial color="#c2612f" metalness={0.55} roughness={0.45} />
+      </mesh>
+    </group>
+  );
+}
+
+/** Dark disc set just inboard of the arch lip so the wheel never shows daylight. */
+function WheelWell({ side, z }: { side: number; z: number }) {
+  const { wheelRadius: radius } = VEHICLE;
+  return (
+    <mesh position={[side * 0.9, radius, z]} rotation={[0, 0, Math.PI / 2]}>
+      <cylinderGeometry args={[radius * 1.07, radius * 1.07, 0.02, 40, 1]} />
+      <meshStandardMaterial color="#070707" roughness={1} metalness={0} />
+    </mesh>
+  );
+}
+
+function Vehicle({ paint }: { paint: Paint }) {
+  const body = useMemo(() => loftGeometry(BODY_SECTIONS), []);
+  const glass = useMemo(() => loftGeometry(GREENHOUSE_SECTIONS), []);
+
+  useEffect(
+    () => () => {
+      body.dispose();
+      glass.dispose();
+    },
+    [body, glass],
+  );
+
+  return (
+    <group>
+      <mesh geometry={body} castShadow receiveShadow>
+        <meshPhysicalMaterial
+          color={paint.colour}
+          metalness={paint.metalness}
+          roughness={paint.roughness}
+          clearcoat={0.4}
+          clearcoatRoughness={0.4}
+          reflectivity={0.4}
+          envMapIntensity={0.9}
+          flatShading
+        />
+      </mesh>
+
+      <mesh geometry={glass} castShadow>
+        <meshPhysicalMaterial
+          color="#090e0d"
+          metalness={0.4}
+          roughness={0.14}
+          envMapIntensity={1.3}
+          clearcoat={0.8}
+          clearcoatRoughness={0.1}
+        />
+      </mesh>
+
+      {/* Front light blade, recessed into a dark band on the nose panel */}
+      <mesh position={[0, 0.615, -2.312]}>
+        <boxGeometry args={[1.08, 0.055, 0.016]} />
+        <meshStandardMaterial color="#0a0a0a" roughness={0.8} metalness={0.2} />
+      </mesh>
+      <mesh position={[0, 0.615, -2.318]}>
+        <boxGeometry args={[1.02, 0.018, 0.014]} />
+        <meshStandardMaterial
+          color="#fff8ea"
+          emissive="#ffeed2"
+          emissiveIntensity={3.2}
+          toneMapped={false}
+        />
+      </mesh>
+
+      {/* Rear light bar, recessed into the kamm panel */}
+      <mesh position={[0, 0.66, 2.312]}>
+        <boxGeometry args={[1.3, 0.05, 0.016]} />
+        <meshStandardMaterial color="#0a0a0a" roughness={0.8} metalness={0.2} />
+      </mesh>
+      <mesh position={[0, 0.66, 2.318]}>
+        <boxGeometry args={[1.24, 0.018, 0.014]} />
+        <meshStandardMaterial
+          color="#c8401f"
+          emissive="#ff4a1c"
+          emissiveIntensity={2.2}
+          toneMapped={false}
+        />
+      </mesh>
+
+      {/* Lower intake, so the nose reads as two tiers rather than one slab */}
+      <mesh position={[0, 0.40, -2.308]}>
+        <boxGeometry args={[0.9, 0.05, 0.018]} />
+        <meshStandardMaterial color="#0b0b0a" roughness={0.95} metalness={0.1} />
+      </mesh>
+
+      {/* Rear valance and diffuser */}
+      <mesh position={[0, 0.235, 2.295]}>
+        <boxGeometry args={[1.3, 0.13, 0.06]} />
+        <meshStandardMaterial color="#0d0c0b" roughness={0.9} metalness={0.2} />
+      </mesh>
+
+      {/* Mirrors, stalked off the door shoulder */}
+      {[1, -1].map((side) => (
+        <group key={side} position={[side * 0.958, 0.862, -0.56]} rotation={[0, side * 0.14, 0]}>
+          <mesh position={[side * 0.042, 0.03, 0.01]} rotation={[0, 0, side * 0.55]}>
+            <boxGeometry args={[0.105, 0.024, 0.05]} />
+            <meshStandardMaterial
+              color={paint.colour}
+              metalness={paint.metalness}
+              roughness={paint.roughness}
+              flatShading
+            />
+          </mesh>
+          <mesh position={[side * 0.092, 0.058, 0]} rotation={[0, 0, side * 0.06]}>
+            <boxGeometry args={[0.06, 0.09, 0.15]} />
+            <meshStandardMaterial
+              color={paint.colour}
+              metalness={paint.metalness}
+              roughness={paint.roughness}
+              flatShading
+            />
+          </mesh>
+          <mesh position={[side * 0.092, 0.058, 0.076]}>
+            <boxGeometry args={[0.046, 0.078, 0.008]} />
+            <meshStandardMaterial color="#121212" metalness={0.9} roughness={0.12} />
+          </mesh>
+        </group>
+      ))}
+
+      {WHEEL_POSITIONS.map((wheel) => (
+        <WheelWell key={`well-${wheel.side}-${wheel.z}`} side={wheel.side} z={wheel.z} />
+      ))}
+
+      {WHEEL_POSITIONS.map((wheel) => (
+        <Wheel key={`${wheel.x}-${wheel.z}`} x={wheel.x} z={wheel.z} side={wheel.side} />
+      ))}
+    </group>
+  );
+}
+
+export default function VehicleScene({
+  paintName = "aerolite",
+  reducedMotion = false,
+  onReady,
+}: {
+  paintName?: keyof typeof PAINTS;
+  reducedMotion?: boolean;
+  onReady?: () => void;
+}) {
+  const paint = PAINTS[paintName] ?? PAINTS.aerolite;
+
+  return (
+    <Canvas
+      shadows
+      dpr={[1, 1.8]}
+      gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
+      camera={{ position: [4.4, 1.35, -6.4], fov: 27, near: 0.1, far: 60 }}
+      frameloop={reducedMotion ? "demand" : "always"}
+    >
+      <DemandBootstrap onReady={onReady} />
+
+      <ambientLight intensity={0.22} />
+      <directionalLight
+        position={[5, 6.5, -4]}
+        intensity={1.7}
+        castShadow
+        shadow-mapSize-width={1024}
+        shadow-mapSize-height={1024}
+        shadow-camera-left={-4.5}
+        shadow-camera-right={4.5}
+        shadow-camera-top={4.5}
+        shadow-camera-bottom={-4.5}
+        shadow-camera-far={18}
+        shadow-bias={-0.0004}
+      />
+      <directionalLight position={[-5, 3, 5]} intensity={0.75} color="#e4936a" />
+      <directionalLight position={[-6, 1.5, -2]} intensity={0.5} color="#d6dde4" />
+
+      <Environment resolution={256} frames={1}>
+        <Lightformer
+          intensity={2.1}
+          rotation-x={Math.PI / 2}
+          position={[0, 6, 0]}
+          scale={[12, 12, 1]}
+          color="#fff6ec"
+        />
+        <Lightformer
+          intensity={1.3}
+          rotation-y={Math.PI / 2}
+          position={[-6, 2.6, -1]}
+          scale={[1, 8, 6]}
+          color="#dfe6ec"
+        />
+        <Lightformer
+          intensity={0.95}
+          rotation-y={-Math.PI / 2}
+          position={[6, 2.4, 1]}
+          scale={[1, 8, 6]}
+          color="#f2dccb"
+        />
+        <Lightformer
+          intensity={1.7}
+          rotation-x={Math.PI / 2}
+          position={[0, 0.6, 6]}
+          scale={[10, 0.12, 1]}
+          color="#fff2e0"
+        />
+      </Environment>
+
+      <Vehicle paint={paint} />
+
+      <ContactShadows
+        position={[0, 0.002, 0]}
+        scale={10}
+        far={2.2}
+        blur={2.4}
+        opacity={0.72}
+        resolution={512}
+        frames={1}
+        color="#000000"
+      />
+
+      <OrbitControls
+        makeDefault
+        target={[0, 0.62, 0]}
+        enablePan={false}
+        enableZoom
+        minDistance={4.4}
+        maxDistance={9}
+        minPolarAngle={Math.PI * 0.24}
+        maxPolarAngle={Math.PI * 0.48}
+        enableDamping={!reducedMotion}
+        dampingFactor={0.07}
+        autoRotate={false}
+      />
+    </Canvas>
+  );
+}

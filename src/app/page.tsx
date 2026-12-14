@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 
+import { VehicleViewer } from "@/components/three/vehicle-viewer";
 import { site } from "@/lib/site";
 
 export const metadata: Metadata = {
@@ -35,23 +36,39 @@ const principles = [
 export default function HomePage() {
   return (
     <>
-      <section className="mx-auto flex min-h-[92svh] w-full max-w-[1440px] flex-col justify-end px-6 pt-32 pb-14 md:px-10 lg:px-16">
-        <p className="label text-ash">
-          {site.brand} · {site.model} · Grand tourer
-        </p>
+      <section className="mx-auto w-full max-w-[1440px] px-6 pt-28 pb-16 md:px-10 lg:px-16 lg:pt-32">
+        <div className="grid items-end gap-10 lg:grid-cols-12 lg:gap-8">
+          <div className="lg:col-span-6 xl:col-span-5">
+            <p className="label text-ash">
+              {site.brand} · {site.model} · Grand tourer
+            </p>
 
-        <h1 className="mt-8 max-w-[16ch] font-display text-display-xl leading-[0.9] tracking-[-0.025em] text-balance">
-          A grand tourer, made slowly.
-        </h1>
+            <h1 className="mt-8 max-w-[18ch] font-display text-display-lg leading-[0.92] tracking-[-0.025em] text-balance">
+              A grand tourer, made slowly.
+            </h1>
 
-        <div className="mt-12 flex flex-col gap-8 border-t border-hairline pt-8 md:flex-row md:items-end md:justify-between">
-          <p className="max-w-[52ch] text-lg leading-relaxed text-ash">
-            VELA is a low-volume electric grand tourer built around restraint — a
-            single-piece body, a hand-finished cabin, and no surface that exists
-            only to be noticed.
-          </p>
-          <p className="label shrink-0 text-ash/70">Pre-production figures</p>
+            <div className="mt-10 border-t border-hairline pt-8">
+              <p className="max-w-[46ch] text-lg leading-relaxed text-ash">
+                VELA is a low-volume electric grand tourer built around restraint — a
+                single-piece body, a hand-finished cabin, and no surface that exists
+                only to be noticed.
+              </p>
+            </div>
+          </div>
+
+          <div className="lg:col-span-6 xl:col-span-7">
+            <div className="relative aspect-[4/3] w-full lg:aspect-[16/10]">
+              <VehicleViewer />
+              <p className="label pointer-events-none absolute inset-x-0 bottom-0 hidden text-center text-ash/60 md:block">
+                Drag to rotate
+              </p>
+            </div>
+          </div>
         </div>
+
+        <p className="label mt-10 border-t border-hairline pt-6 text-ash/70">
+          Pre-production figures
+        </p>
       </section>
 
       <section
