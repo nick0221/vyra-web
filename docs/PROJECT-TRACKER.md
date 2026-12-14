@@ -17,16 +17,20 @@ Last verified build: **passing** (`npm run build`, Next.js 16.5.1, Turbopack)
 - [x] Design tokens, type system (Fraunces / Instrument Sans / Geist Mono), base layer
 - [x] Root layout: metadata, skip link, header, footer, security headers
 - [x] Home page: hero, vehicle figures, design principles
+- [x] **M2 3D foundation:** procedural VELA body and canopy lofted from a section
+      table, smoothed as a matte clay maquette, four brand paints, wheel/brake
+      assembly, progressive viewer with SVG fallback, WebGL probe and
+      reduced-motion handling. Door mirrors are deliberately omitted — this is a
+      form study, not a road-going car.
 - [x] Documentation: README, environment template, this tracker
 
 ## IN PROGRESS
 
-- [ ] M1 Design system: UI primitives (button, input, field, dialog) at `feat/design-system` — *awaiting go-ahead*
+- [ ] (nothing open — M2 merged-ready on `feat/3d-foundation`, awaiting review)
 
 ## UPCOMING
 
 - [ ] M1 Design system: UI primitives (button, input, field, dialog) at `feat/design-system`
-- [ ] M2 3D foundation: vehicle mesh, material system, asset pipeline, fallbacks
 - [ ] M3 Home cinematic scroll narrative
 - [ ] M4 Design exploration page with geometry-anchored hotspots
 - [ ] M5 Configurator with URL state and server-verified pricing
@@ -42,6 +46,8 @@ Last verified build: **passing** (`npm run build`, Next.js 16.5.1, Turbopack)
 | Date | Branch | Commit | Remote verified |
 | --- | --- | --- | --- |
 | 2026-12-14 | `main` | `chore: initialize project structure and development environment` (initial commit) | ✅ verified — `origin/main` = `4b7dc9a` |
+| 2026-12-14 | `main` | `chore: record verified GitHub remote in project tracker` | ✅ verified — `origin/main` = `e12dde1` |
+| 2026-12-14 | `feat/3d-foundation` | `feat: procedural VELA body and progressive 3D hero viewer` | ✅ verified — `origin/feat/3d-foundation` = `6e962d6` |
 
 Branch strategy: `main` is the stable branch; each milestone ships on a
 `feat/*`, `test/*` or `chore/*` branch and merges once its checks pass.
@@ -53,13 +59,14 @@ Branch strategy: `main` is the stable branch; each milestone ships on a
 | Check | Result | Notes |
 | --- | --- | --- |
 | Production build | ✅ pass | 2 static routes, TypeScript clean |
-| TypeScript | ✅ pass | `next build` type checks |
-| Lint | ⚪ not run | ESLint configured; run before each merge |
+| TypeScript | ✅ pass | `tsc --noEmit` and `next build` both clean |
+| Lint | ✅ pass | `npm run lint`, zero errors/warnings |
 | Unit tests | ⚪ none yet | Vitest added at M6 |
 | E2E tests | ⚪ none yet | Playwright added at M6 |
 | Lighthouse | ⚪ not measured | Baseline at M8 |
-| Responsive check | ⚪ manual | Verify at 390 / 768 / 1024 / 1440 px |
-| Browser console | ⚪ not inspected | Requires dev server review |
+| Responsive check | ⚪ manual | Verified once at ~408 px hero; full sweep at M8 |
+| Browser console | ✅ pass | Zero errors/warnings on `/` in dev, after 3D mount |
+| 3D fallbacks | ✅ pass | SVG profile painted first; canvas crossfades over it |
 
 Legend: ✅ pass · ❌ fail · ⚪ not run yet
 
@@ -67,10 +74,13 @@ Legend: ✅ pass · ❌ fail · ⚪ not run yet
 
 ## KNOWN LIMITATIONS
 
-- No 3D scene yet — the vehicle does not exist, so the home page carries the brand story only.
+- The VELA on the hero is a **stylised, code-authored** model, not a licensed or
+  scanned asset. It reads sculptural rather than photoreal by design. No `.glb`
+  slot is wired yet; the swap point arrives with the configurator.
+- Paint is limited to four brand colours. Nothing is unlockable or priced yet.
 - No navigation links in the header by design: the rule in `src/lib/site.ts` forbids
   linking to routes that do not exist. Links unlock as milestones land.
 - Performance figures on the home page are invented pre-production numbers for a
   fictional car and are labelled as such in the footer.
-- No database, email, or admin surface yet.
-- No GitHub remote; version history is local only.
+- No database, email, admin surface or booking flow yet.
+- No deployed URL; version history lives on `github.com/nick0221/vyra-web`.

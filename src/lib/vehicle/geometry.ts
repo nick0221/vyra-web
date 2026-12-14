@@ -192,24 +192,26 @@ export const BODY_SECTIONS: Section[] = [
 ];
 
 /**
- * Glasshouse: a single-piece canopy, deliberately narrower than the body so a
- * body-coloured shelf frames it. Its base is sunk below the body's top panel at
- * every station, so the flat underside of the loft never shows as a dark shelf.
+ * Glasshouse: a single-piece canopy. Its widest point sits only a few
+ * centimetres inboard of the body's shoulder, so side glass is visible from
+ * three-quarter and profile views instead of hiding under a wide shelf. The
+ * base ring is sunk below the body's top panel at every station, so the loft's
+ * flat underside never shows through as a dark shelf.
  */
 export const GREENHOUSE_SECTIONS: Section[] = [
-  { z: -0.78, halfWidth: 0.62, topHalfWidth: 0.575, bottomHalfWidth: 0.60, yBottom: 0.845, yTop: 0.950, shoulderY: 0.905 },
-  { z: -0.72, halfWidth: 0.652, topHalfWidth: 0.60, bottomHalfWidth: 0.625, yBottom: 0.856, yTop: 1.010, shoulderY: 0.935 },
-  { z: -0.52, halfWidth: 0.675, topHalfWidth: 0.615, bottomHalfWidth: 0.65, yBottom: 0.870, yTop: 1.075, shoulderY: 0.965 },
-  { z: -0.28, halfWidth: 0.695, topHalfWidth: 0.625, bottomHalfWidth: 0.67, yBottom: 0.878, yTop: 1.145, shoulderY: 1.01 },
-  { z: 0.00, halfWidth: 0.702, topHalfWidth: 0.625, bottomHalfWidth: 0.675, yBottom: 0.886, yTop: 1.225, shoulderY: 1.06 },
-  { z: 0.28, halfWidth: 0.702, topHalfWidth: 0.61, bottomHalfWidth: 0.675, yBottom: 0.894, yTop: 1.278, shoulderY: 1.10 },
-  { z: 0.56, halfWidth: 0.692, topHalfWidth: 0.59, bottomHalfWidth: 0.665, yBottom: 0.900, yTop: 1.298, shoulderY: 1.12 },
-  { z: 0.84, halfWidth: 0.672, topHalfWidth: 0.56, bottomHalfWidth: 0.645, yBottom: 0.904, yTop: 1.292, shoulderY: 1.115 },
-  { z: 1.10, halfWidth: 0.642, topHalfWidth: 0.51, bottomHalfWidth: 0.615, yBottom: 0.902, yTop: 1.24, shoulderY: 1.08 },
-  { z: 1.32, halfWidth: 0.605, topHalfWidth: 0.46, bottomHalfWidth: 0.58, yBottom: 0.895, yTop: 1.15, shoulderY: 1.01 },
-  { z: 1.50, halfWidth: 0.562, topHalfWidth: 0.40, bottomHalfWidth: 0.54, yBottom: 0.886, yTop: 1.04, shoulderY: 0.95 },
-  { z: 1.62, halfWidth: 0.522, topHalfWidth: 0.35, bottomHalfWidth: 0.50, yBottom: 0.876, yTop: 0.945, shoulderY: 0.905 },
-  { z: 1.68, halfWidth: 0.492, topHalfWidth: 0.32, bottomHalfWidth: 0.47, yBottom: 0.870, yTop: 0.900, shoulderY: 0.885 },
+  { z: -0.78, halfWidth: 0.700, topHalfWidth: 0.655, bottomHalfWidth: 0.680, yBottom: 0.838, yTop: 0.950, shoulderY: 0.900 },
+  { z: -0.72, halfWidth: 0.735, topHalfWidth: 0.685, bottomHalfWidth: 0.710, yBottom: 0.845, yTop: 1.010, shoulderY: 0.930 },
+  { z: -0.52, halfWidth: 0.765, topHalfWidth: 0.705, bottomHalfWidth: 0.745, yBottom: 0.855, yTop: 1.075, shoulderY: 0.960 },
+  { z: -0.28, halfWidth: 0.790, topHalfWidth: 0.720, bottomHalfWidth: 0.775, yBottom: 0.860, yTop: 1.145, shoulderY: 1.005 },
+  { z: 0.00, halfWidth: 0.800, topHalfWidth: 0.720, bottomHalfWidth: 0.785, yBottom: 0.858, yTop: 1.225, shoulderY: 1.055 },
+  { z: 0.28, halfWidth: 0.800, topHalfWidth: 0.700, bottomHalfWidth: 0.785, yBottom: 0.868, yTop: 1.278, shoulderY: 1.095 },
+  { z: 0.56, halfWidth: 0.790, topHalfWidth: 0.675, bottomHalfWidth: 0.775, yBottom: 0.872, yTop: 1.298, shoulderY: 1.115 },
+  { z: 0.84, halfWidth: 0.768, topHalfWidth: 0.640, bottomHalfWidth: 0.752, yBottom: 0.878, yTop: 1.292, shoulderY: 1.110 },
+  { z: 1.10, halfWidth: 0.735, topHalfWidth: 0.585, bottomHalfWidth: 0.720, yBottom: 0.878, yTop: 1.240, shoulderY: 1.075 },
+  { z: 1.32, halfWidth: 0.690, topHalfWidth: 0.525, bottomHalfWidth: 0.672, yBottom: 0.874, yTop: 1.150, shoulderY: 1.005 },
+  { z: 1.50, halfWidth: 0.640, topHalfWidth: 0.455, bottomHalfWidth: 0.622, yBottom: 0.868, yTop: 1.040, shoulderY: 0.945 },
+  { z: 1.62, halfWidth: 0.595, topHalfWidth: 0.400, bottomHalfWidth: 0.575, yBottom: 0.862, yTop: 0.945, shoulderY: 0.900 },
+  { z: 1.68, halfWidth: 0.560, topHalfWidth: 0.365, bottomHalfWidth: 0.540, yBottom: 0.858, yTop: 0.900, shoulderY: 0.880 },
 ];
 
 /**

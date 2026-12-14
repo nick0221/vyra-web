@@ -174,11 +174,10 @@ function Vehicle({ paint }: { paint: Paint }) {
           color={paint.colour}
           metalness={paint.metalness}
           roughness={paint.roughness}
-          clearcoat={0.4}
-          clearcoatRoughness={0.4}
+          clearcoat={0.55}
+          clearcoatRoughness={0.28}
           reflectivity={0.4}
           envMapIntensity={0.9}
-          flatShading
         />
       </mesh>
 
@@ -235,33 +234,15 @@ function Vehicle({ paint }: { paint: Paint }) {
         <meshStandardMaterial color="#0d0c0b" roughness={0.9} metalness={0.2} />
       </mesh>
 
-      {/* Mirrors, stalked off the door shoulder */}
-      {[1, -1].map((side) => (
-        <group key={side} position={[side * 0.958, 0.862, -0.56]} rotation={[0, side * 0.14, 0]}>
-          <mesh position={[side * 0.042, 0.03, 0.01]} rotation={[0, 0, side * 0.55]}>
-            <boxGeometry args={[0.105, 0.024, 0.05]} />
-            <meshStandardMaterial
-              color={paint.colour}
-              metalness={paint.metalness}
-              roughness={paint.roughness}
-              flatShading
-            />
-          </mesh>
-          <mesh position={[side * 0.092, 0.058, 0]} rotation={[0, 0, side * 0.06]}>
-            <boxGeometry args={[0.06, 0.09, 0.15]} />
-            <meshStandardMaterial
-              color={paint.colour}
-              metalness={paint.metalness}
-              roughness={paint.roughness}
-              flatShading
-            />
-          </mesh>
-          <mesh position={[side * 0.092, 0.058, 0.076]}>
-            <boxGeometry args={[0.046, 0.078, 0.008]} />
-            <meshStandardMaterial color="#121212" metalness={0.9} roughness={0.12} />
-          </mesh>
-        </group>
-      ))}
+      {/* No door mirrors: this is a form study, and a stalked mirror on a
+          stylised body always reads as a stuck-on block. The canopy is
+          deliberately clean instead. */}
+
+      {/* Dark chin under the nose, so the tall front face reads in two tiers */}
+      <mesh position={[0, 0.245, -2.288]}>
+        <boxGeometry args={[1.24, 0.115, 0.05]} />
+        <meshStandardMaterial color="#0d0c0b" roughness={0.9} metalness={0.2} />
+      </mesh>
 
       {WHEEL_POSITIONS.map((wheel) => (
         <WheelWell key={`well-${wheel.side}-${wheel.z}`} side={wheel.side} z={wheel.z} />
