@@ -1,0 +1,119 @@
+import type { Metadata } from "next";
+
+import { site } from "@/lib/site";
+
+export const metadata: Metadata = {
+  title: `${site.brand} ${site.model}`,
+  description: site.description,
+};
+
+const figures = [
+  { label: "Range", value: "482", unit: "mi" },
+  { label: "0–62 mph", value: "3.1", unit: "s" },
+  { label: "Peak output", value: "918", unit: "hp" },
+  { label: "Kerb weight", value: "1,940", unit: "kg" },
+] as const;
+
+const principles = [
+  {
+    index: "01",
+    title: "Body",
+    body: "One uninterrupted shoulder line from lamp to tail. No vents that do not cool, no creases that do not stiffen.",
+  },
+  {
+    index: "02",
+    title: "Cabin",
+    body: "Wool, open-pore timber and machined aluminium. Materials chosen for how they age rather than how they photograph.",
+  },
+  {
+    index: "03",
+    title: "Assembly",
+    body: "Each car is built to order and signed at completion. Volume is deliberately limited by the number of people who can build one well.",
+  },
+] as const;
+
+export default function HomePage() {
+  return (
+    <>
+      <section className="mx-auto flex min-h-[92svh] w-full max-w-[1440px] flex-col justify-end px-6 pt-32 pb-14 md:px-10 lg:px-16">
+        <p className="label text-ash">
+          {site.brand} · {site.model} · Grand tourer
+        </p>
+
+        <h1 className="mt-8 max-w-[16ch] font-display text-display-xl leading-[0.9] tracking-[-0.025em] text-balance">
+          A grand tourer, made slowly.
+        </h1>
+
+        <div className="mt-12 flex flex-col gap-8 border-t border-hairline pt-8 md:flex-row md:items-end md:justify-between">
+          <p className="max-w-[52ch] text-lg leading-relaxed text-ash">
+            VELA is a low-volume electric grand tourer built around restraint — a
+            single-piece body, a hand-finished cabin, and no surface that exists
+            only to be noticed.
+          </p>
+          <p className="label shrink-0 text-ash/70">Pre-production figures</p>
+        </div>
+      </section>
+
+      <section
+        aria-labelledby="figures-heading"
+        className="border-hairline mx-auto w-full max-w-[1440px] border-t px-6 py-16 md:px-10 lg:px-16"
+      >
+        <h2 id="figures-heading" className="sr-only">
+          Vehicle figures
+        </h2>
+        <dl className="grid grid-cols-2 gap-x-8 gap-y-10 md:grid-cols-4">
+          {figures.map((figure) => (
+            <div key={figure.label} className="border-hairline border-t pt-4">
+              <dt className="label text-ash">{figure.label}</dt>
+              <dd className="spec-figure mt-3 flex items-baseline gap-1 text-3xl text-bone">
+                {figure.value}
+                <span className="label text-ash">{figure.unit}</span>
+              </dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+
+      <section
+        aria-labelledby="principles-heading"
+        className="mx-auto w-full max-w-[1440px] px-6 py-24 md:px-10 lg:px-16"
+      >
+        <div className="grid gap-16 lg:grid-cols-12">
+          <div className="lg:col-span-4">
+            <p className="label text-ash">Design intent</p>
+            <h2
+              id="principles-heading"
+              className="mt-6 font-display text-display-md leading-[1.05] tracking-[-0.015em] text-balance"
+            >
+              Less surface. More intent.
+            </h2>
+            <p className="mt-8 max-w-[40ch] text-base leading-relaxed text-ash">
+              Three decisions define the car before any styling begins. Everything
+              afterwards is a consequence of them.
+            </p>
+          </div>
+
+          <ol className="lg:col-span-7 lg:col-start-6">
+            {principles.map((principle) => (
+              <li key={principle.index} className="border-hairline border-t py-8 first:border-t-0 first:pt-0">
+                <div className="flex flex-col gap-4 md:flex-row md:gap-10">
+                  <span className="label w-8 shrink-0 text-copper-bright">
+                    {principle.index}
+                  </span>
+                  <div>
+                    <h3 className="font-display text-2xl tracking-[-0.01em]">
+                      {principle.title}
+                    </h3>
+                    <p className="mt-3 max-w-[54ch] text-base leading-relaxed text-ash">
+                      {principle.body}
+                    </p>
+                  </div>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+    </>
+  );
+}
