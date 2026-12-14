@@ -17,6 +17,10 @@ Last verified build: **passing** (`npm run build`, Next.js 16.5.1, Turbopack)
 - [x] Design tokens, type system (Fraunces / Instrument Sans / Geist Mono), base layer
 - [x] Root layout: metadata, skip link, header, footer, security headers
 - [x] Home page: hero, vehicle figures, design principles
+- [x] **M1 Design system:** button (primary / quiet / ghost, plus `buttonStyles`
+      for links) and self-labelling `Input` / `Textarea` / `FieldGroup` at
+      `src/components/ui/`. Dialog is deferred to the native `<dialog>` element
+      until a flow actually needs one.
 - [x] **M2 3D foundation:** procedural VELA body and canopy lofted from a section
       table, smoothed as a matte clay maquette, four brand paints, wheel/brake
       assembly, progressive viewer with SVG fallback, WebGL probe and
@@ -26,11 +30,10 @@ Last verified build: **passing** (`npm run build`, Next.js 16.5.1, Turbopack)
 
 ## IN PROGRESS
 
-- [ ] (nothing open — M2 merged-ready on `feat/3d-foundation`, awaiting review)
+- [ ] M1 design system on `feat/design-system` — primitives done, pending review
 
 ## UPCOMING
 
-- [ ] M1 Design system: UI primitives (button, input, field, dialog) at `feat/design-system`
 - [ ] M3 Home cinematic scroll narrative
 - [ ] M4 Design exploration page with geometry-anchored hotspots
 - [ ] M5 Configurator with URL state and server-verified pricing
@@ -48,6 +51,8 @@ Last verified build: **passing** (`npm run build`, Next.js 16.5.1, Turbopack)
 | 2026-12-14 | `main` | `chore: initialize project structure and development environment` (initial commit) | ✅ verified — `origin/main` = `4b7dc9a` |
 | 2026-12-14 | `main` | `chore: record verified GitHub remote in project tracker` | ✅ verified — `origin/main` = `e12dde1` |
 | 2026-12-14 | `feat/3d-foundation` | `feat: procedural VELA body and progressive 3D hero viewer` | ✅ verified — `origin/feat/3d-foundation` = `6e962d6` |
+| 2026-12-14 | `feat/3d-foundation` | `feat: smooth clay body finish, wider canopy, clean nose` | ✅ verified — `origin/feat/3d-foundation` = `5e3eb05` |
+| 2026-12-15 | `feat/design-system` | `feat: button and text-field primitives` | pending push |
 
 Branch strategy: `main` is the stable branch; each milestone ships on a
 `feat/*`, `test/*` or `chore/*` branch and merges once its checks pass.
