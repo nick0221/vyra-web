@@ -30,6 +30,8 @@ export type NavItem = {
 export const navigation: NavItem[] = [
   { href: "/design", label: "Design", index: "01" },
   { href: "/configure", label: "Build", index: "02" },
+  { href: "/showrooms", label: "Showrooms", index: "03" },
+  { href: "/contact", label: "Contact", index: "04" },
 ];
 
 /** The single conversion path. Now that /book exists, the header can carry it. */

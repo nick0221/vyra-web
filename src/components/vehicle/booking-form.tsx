@@ -22,10 +22,12 @@ export function BookingForm({
   selection,
   pricing,
   minDate,
+  defaultShowroom,
 }: {
   selection: Selection;
   pricing: Pricing;
   minDate: string;
+  defaultShowroom?: string;
 }) {
   const [state, formAction, pending] = useActionState(submitBooking, initialBookingState);
 
@@ -100,7 +102,7 @@ export function BookingForm({
         <Select
           label="Showroom"
           name="showroomId"
-          defaultValue={showrooms[0]?.id}
+          defaultValue={defaultShowroom ?? showrooms[0]?.id}
           error={state.errors.showroomId}
         >
           {showrooms.map((showroom) => (

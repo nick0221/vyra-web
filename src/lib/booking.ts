@@ -1,9 +1,7 @@
-import { mkdir, readFile, writeFile } from "node:fs/promises";
-import path from "node:path";
-
 import { z } from "zod";
 
 import { priceOf, resolveSelection, formatPrice, type Selection, type Pricing } from "@/lib/catalog";
+import { createJsonStore } from "@/lib/json-store";
 import { showroomIds, showroomName } from "@/lib/showrooms";
 
 /**
@@ -49,38 +47,17 @@ export type Booking = BookingInput & {
 };
 
 /* --------------------------------------------------------------------------
- * DEMO STORE — a single JSON file, no database.
- *
- * ponytail: single-process file store. Fine for a demo and for local review; it
- * is not safe across multiple server instances and it will not survive a
- * redeploy on a read-only filesystem (Vercel). Replace the three functions below
- * with Prisma models when a real database is chosen — the call sites do not
- * change.
+ * DEMO STORE — a single JSON file, no database. See `src/lib/json-store.ts`.
  * ------------------------------------------------------------------------ */
 
-const dataDir = path.join(process.cwd(), ".data");
-const dataFile = path.join(dataDir, "bookings.json");
+const bookingStore = createJsonStore<Booking>("bookings.json");
 
-let queue: Promise<void> = Promise.resolve();
-
-export async function listBookings(): Promise<Booking[]> {
-  try {
-    const raw = await readFile(dataFile, "utf8");
-    return JSON.parse(raw) as Booking[];
-  } catch {
-    return [];
-  }
+export function listBookings(): Promise<Booking[]> {
+  return bookingStore.list();
 }
 
 function appendBooking(booking: Booking): Promise<void> {
-  queue = queue.then(async () => {
-    const all = await listBookings();
-    all.unshift(booking);
-    await mkdir(dataDir, { recursive: true });
-    await writeFile(dataFile, JSON.stringify(all, null, 2), "utf8");
-  });
-
-  return queue;
+  return bookingStore.prepend(booking);
 }
 
 function makeReference(): string {

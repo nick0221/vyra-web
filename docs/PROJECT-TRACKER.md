@@ -46,15 +46,22 @@ Last verified build: **passing** (`npm run build`, Next.js 16.5.1, Turbopack)
       `src/lib/booking.ts` — **no database**. `/admin?token=…` lists them, gated by
       `ADMIN_TOKEN`. Confirmation email is rendered and logged, not sent. The
       header CTA and hero now point at `/book`.
+- [x] **M7 Site pages, SEO, analytics:** `/showrooms` (three fictional rooms,
+      each linking into `/book?showroom=…`), `/contact` (validated form → the same
+      demo store), `/legal` (privacy, cookies, terms; states the fictional brand
+      and the data handling plainly). `sitemap.ts`, `robots.ts` (disallows
+      `/admin`, `/api/`), JSON-LD on home without an `offers` claim, canonical on
+      `/configure` and `/book`. Analytics are **self-hosted and cookieless**: one
+      beacon, one `/api/analytics` route, path + timestamp only, Do Not Track
+      honoured, counts surfaced on `/admin`.
 - [x] Documentation: README, environment template, this tracker
 
 ## IN PROGRESS
 
-- [ ] M6 booking flow on `feat/booking` — built, pending review
+- [ ] M7 site pages on `feat/site-pages` — built, pending review
 
 ## UPCOMING
 
-- [ ] M7 Showrooms, contact, legal, SEO, analytics
 - [ ] M8 Hardening: auth, a11y, performance budgets, security, E2E tests
 - [ ] M9 Polish, deployment, handover
 
@@ -73,6 +80,7 @@ Last verified build: **passing** (`npm run build`, Next.js 16.5.1, Turbopack)
 | 2026-12-15 | `feat/design-exploration` | `feat: design explorer with geometry-anchored markers` | ✅ verified — `origin/feat/design-exploration` = `b7344a8` |
 | 2026-12-15 | `feat/configurator` | `feat: server-priced configurator with URL state` | ✅ verified — `origin/feat/configurator` = `2813ff0` |
 | 2026-12-15 | `feat/booking` | `feat: booking flow with server-frozen configuration` | ✅ verified — `origin/feat/booking` = `aedd516` |
+| 2026-12-15 | `feat/site-pages` | `feat: showrooms, contact, legal, SEO and self-hosted analytics` | pending push |
 
 Branch strategy: `main` is the stable branch; each milestone ships on a
 `feat/*`, `test/*` or `chore/*` branch and merges once its checks pass.
@@ -83,14 +91,14 @@ Branch strategy: `main` is the stable branch; each milestone ships on a
 
 | Check | Result | Notes |
 | --- | --- | --- |
-| Production build | ✅ pass | 4 static/partial routes + `/admin` dynamic, TypeScript clean |
+| Production build | ✅ pass | 7 pages + robots + sitemap + dynamic admin/api, TypeScript clean |
 | TypeScript | ✅ pass | `tsc --noEmit` and `next build` both clean |
 | Lint | ✅ pass | `npm run lint`, zero errors/warnings |
 | Unit tests | ⚪ none yet | Vitest added at M8 |
 | E2E tests | ⚪ none yet | Playwright added at M8 |
 | Lighthouse | ⚪ not measured | Baseline at M8 |
 | Responsive check | ⚪ manual | Verified at ~320 px; wide-screen sweep still due |
-| Browser console | ✅ pass | Zero errors on `/`, `/design`, `/configure`, `/book`, `/admin` after 3D mount |
+| Browser console | ✅ pass | Zero errors on all public routes and `/admin` after 3D mount |
 | 3D fallbacks | ✅ pass | SVG profile painted first; canvas crossfades over it |
 | Hotspot projection | ✅ pass | All six markers project and hide correctly when behind the camera |
 | Server-side pricing | ✅ pass | Selection changed → server recomputed `£192,400` = `184,000 + 2,400 + 3,200 + 2,800` |
@@ -99,6 +107,12 @@ Branch strategy: `main` is the stable branch; each milestone ships on a
 | Booking persistence | ✅ pass | Valid submit wrote one record with server-frozen config and total |
 | Booking confirmation | ✅ pass | Reference `VELA-…` shown; email body rendered into the server log |
 | Admin gate | ✅ pass | `/admin?token=…` lists; wrong or missing token → 404 |
+| Showroom → booking | ✅ pass | `/book?showroom=milan` opened with Milan preselected |
+| Contact validation | ✅ pass | Bad name/email/message returned three field errors + `role="alert"` |
+| Contact persistence | ✅ pass | Valid submit stored one message and rendered the success panel |
+| robots / sitemap | ✅ pass | `/robots.txt` disallows `/admin`, `/api/`; `/sitemap.xml` lists 7 routes |
+| Structured data | ✅ pass | Home ships a `Product` JSON-LD with no `offers`; OG title/type present |
+| Analytics | ✅ pass | Beacon posts each route; `/admin` shows `/contact`, `/book`, `/legal` counts |
 
 Legend: ✅ pass · ❌ fail · ⚪ not run yet
 
@@ -121,14 +135,20 @@ Legend: ✅ pass · ❌ fail · ⚪ not run yet
   demo and for local review, it is not safe across multiple server instances, and
   it will not survive a redeploy to a read-only filesystem. Replacing the three
   store functions with Prisma models is the only change needed.
-- **No email is sent.** The confirmation is rendered by `emailPreview()` and
-  written to the server log. Resend needs an API key and a verified domain.
+- **No email is sent.** Booking and contact confirmations are rendered and written
+  to the server log. Resend needs an API key and a verified domain.
 - **`/admin` is gated by a token, not a login.** `ADMIN_TOKEN` keeps a demo link
   from being public; it is not an admin surface. Auth.js replaces it at M8.
+- Analytics are a self-hosted page counter, not a product analytics tool: it
+  answers "which pages", nothing more. In development React Strict Mode fires the
+  beacon twice per navigation, so counts read high there; production fires once.
+- Showroom names, addresses and the legal entity are fictional and labelled as
+  such on the pages that show them.
 - The submitted specification is not persisted from the configurator — only the
   booking freezes a copy of it. Closing the tab loses an unsubmitted build.
-- Navigation holds two entries (`/design`, `/configure`) plus the `/book` CTA. The
-  rule in `src/lib/site.ts` forbids linking to routes that do not exist.
+- Navigation holds four entries (`/design`, `/configure`, `/showrooms`,
+  `/contact`) plus the `/book` CTA; `/legal` lives in the footer. The rule in
+  `src/lib/site.ts` forbids linking to routes that do not exist.
 - The design explorer's hotspot copy is editorial, not sourced from a design
   programme. No measurements are published anywhere on the site.
 - Performance figures on the home page are invented pre-production numbers for a

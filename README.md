@@ -5,9 +5,12 @@ electric grand tourer. Visitors scroll through an authored narrative, explore
 the car, build a specification in a real-time configurator, and convert that
 specification into a private showroom viewing request.
 
-> **Status: in development.** Only the foundation and the home page exist today.
-> Nothing is deployed. Every unfinished area is absent rather than stubbed, so
-> the site contains no dead links or non-functional controls.
+> **Status: demo build.** Home, `/design`, `/configure`, `/book`, `/showrooms`,
+> `/contact`, `/legal` and a token-gated `/admin` all work. There is **no
+> database**: booking and contact submissions are stored in a local JSON file and
+> email is logged rather than sent, so the site can be shown end to end without
+> any hosted services. Nothing is deployed. Unfinished areas are absent rather
+> than stubbed, so there are no dead links or non-functional controls.
 
 ## Stack
 
@@ -15,13 +18,15 @@ specification into a private showroom viewing request.
 | --- | --- |
 | Framework | Next.js 16.5 (App Router, Turbopack) + React 19 + TypeScript |
 | Styling | Tailwind CSS v4 with custom design tokens |
-| 3D | Three.js + React Three Fiber + Drei *(milestone 2)* |
-| Animation | GSAP + ScrollTrigger, Lenis *(milestone 3)* |
-| Data | PostgreSQL + Prisma *(milestone 6)* |
-| Auth | Auth.js — admin only *(milestone 6)* |
-| Forms / email | Server Actions + Zod + Resend *(milestone 6)* |
-| Testing | Vitest + Testing Library + Playwright *(from milestone 6)* |
-| Hosting | Vercel + object storage for GLB/KTX2 assets |
+| 3D | Three.js + React Three Fiber + Drei |
+| Animation | GSAP + ScrollTrigger, Lenis |
+| Data | **Demo JSON store** (`src/lib/json-store.ts`) — Postgres + Prisma later |
+| Auth | None yet — `/admin` is gated by `ADMIN_TOKEN`; Auth.js later |
+| Forms | Server Actions + Zod |
+| Email | Rendered and logged, not sent — Resend later |
+| Analytics | Self-hosted, cookieless page counter |
+| Testing | Vitest + Testing Library + Playwright *(not wired yet)* |
+| Hosting | Nothing deployed; Vercel + object storage intended |
 
 Note: Next.js 16 enables **Turbopack** and **Cache Components** by default. Check
 `node_modules/next/dist/docs/` before changing routing, caching or params usage —
@@ -49,14 +54,35 @@ npm run dev                  # http://localhost:3000
 ```
 src/
 ├── app/
+│   ├── page.tsx            Home — hero, chapters, figures, principles
+│   ├── design/             Design explorer (six geometry-anchored markers)
+│   ├── configure/          Configurator, URL state, server-side pricing
+│   ├── book/               Viewing request (form action + confirmation)
+│   ├── showrooms/          Three fictional showrooms
+│   ├── contact/            Contact form
+│   ├── legal/              Privacy, cookies, terms
+│   ├── admin/              Token-gated inbox: bookings, messages, views
+│   ├── api/analytics/      Cookieless page-view endpoint
+│   ├── sitemap.ts          Generated sitemap
+│   ├── robots.ts           Generated robots
 │   ├── layout.tsx          Root layout, metadata, header/footer
-│   ├── page.tsx            Home — brand narrative
 │   └── globals.css         Design tokens and base layer
 ├── components/
-│   └── site/               Header, footer
+│   ├── site/               Header, footer, forms, analytics beacon
+│   ├── three/              R3F scene and progressive viewer
+│   ├── vehicle/            Silhouette, explorer, configurator, booking form
+│   ├── motion/             Lenis bootstrap, Reveal
+│   └── ui/                 Button, Input/Textarea/Select/FieldGroup
 └── lib/
-    ├── fonts.ts            Fraunces / Instrument Sans / Geist Mono
     ├── site.ts             Brand copy, navigation, route availability
+    ├── catalog.ts          Options and the only price calculation
+    ├── booking.ts          Validation + server-frozen configuration
+    ├── contact.ts          Validation + storage
+    ├── json-store.ts       Demo JSON collections (no database)
+    ├── analytics.ts        Page-view recording and summary
+    ├── showrooms.ts        Fictional showroom data
+    ├── vehicle/            Geometry sections and hotspot anchors
+    ├── fonts.ts            Fraunces / Instrument Sans / Geist Mono
     └── cn.ts               Class-name joiner
 ```
 

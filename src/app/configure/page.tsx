@@ -9,6 +9,7 @@ export const metadata: Metadata = {
   title: "Build",
   description:
     "Specify a VYRA VELA — paint, wheels and interior. Every price is calculated on the server, and the specification lives in the address bar so it can be shared or returned to.",
+  alternates: { canonical: "/configure" },
 };
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;

@@ -37,9 +37,26 @@ const principles = [
   },
 ] as const;
 
+/**
+ * Structured data. No `offers` block on purpose: this is a fictional car, and
+ * publishing a price to search engines would be a claim the site cannot support.
+ */
+const structuredData = {
+  "@context": "https://schema.org",
+  "@type": "Product",
+  name: `${site.brand} ${site.model}`,
+  brand: { "@type": "Brand", name: site.brand },
+  description: site.description,
+} as const;
+
 export default function HomePage() {
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
+      />
+
       <section className="mx-auto w-full max-w-[1440px] px-6 pt-28 pb-16 md:px-10 lg:px-16 lg:pt-32">
         <div className="grid items-end gap-10 lg:grid-cols-12 lg:gap-8">
           <div className="lg:col-span-6 xl:col-span-5">

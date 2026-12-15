@@ -10,6 +10,7 @@ export const metadata: Metadata = {
   title: "Book a viewing",
   description:
     "Request a private viewing of the VYRA VELA at a VYRA showroom. Bring a specification from the configurator, or start from the standard car.",
+  alternates: { canonical: "/book" },
 };
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
@@ -18,14 +19,21 @@ async function BookingSection({ searchParams }: { searchParams: SearchParams }) 
   // `new Date()` needs a request-time boundary of its own, or prerendering flags it.
   await connection();
 
-  const selection = resolveSelection(await searchParams);
+  const params = await searchParams;
+  const selection = resolveSelection(params);
   const pricing = priceOf(selection);
   const minDate = new Date().toISOString().slice(0, 10);
+  const defaultShowroom = typeof params.showroom === "string" ? params.showroom : undefined;
 
   return (
     <div className="grid gap-14 lg:grid-cols-12 lg:gap-10">
       <div className="lg:col-span-7">
-        <BookingForm selection={selection} pricing={pricing} minDate={minDate} />
+        <BookingForm
+          selection={selection}
+          pricing={pricing}
+          minDate={minDate}
+          defaultShowroom={defaultShowroom}
+        />
       </div>
       <div className="lg:col-span-5">
         <div className="lg:sticky lg:top-24">
