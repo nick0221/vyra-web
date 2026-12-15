@@ -87,7 +87,7 @@ Last verified build: **passing** (`npm run build`, Next.js 16.5.1, Turbopack)
 | 2026-12-15 | `feat/site-pages` | `feat: showrooms, contact, legal, SEO and self-hosted analytics` | ✅ verified — `origin/feat/site-pages` = `2b23440` |
 | 2026-12-15 | `feat/vehicle-shape` | `feat: reshape VELA into a low GT — wedge bonnet, fastback cabin, splitter` | ✅ verified — `origin/feat/vehicle-shape` = `b926538` |
 | 2026-12-15 | `feat/vehicle-shape` | `feat: shutlines, door mirrors, bumper intakes, diffuser, denser wheels` | ✅ verified — `origin/feat/vehicle-shape` = `086ca91` |
-| 2026-12-15 | `feat/vehicle-model` | `feat: load a real car mesh with runtime paint, wheels and studio lighting` | pending push |
+| 2026-12-15 | `feat/vehicle-model` | `feat: load a real car mesh with runtime paint, wheels and studio lighting` | ✅ verified — `origin/feat/vehicle-model` = `81c9cee` |
 
 Branch strategy: `main` is the stable branch; each milestone ships on a
 `feat/*`, `test/*` or `chore/*` branch and merges once its checks pass.
