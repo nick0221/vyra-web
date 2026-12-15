@@ -43,6 +43,15 @@ Last verified build: **passing** (`npm run build`, Next.js 16.5.1, Turbopack)
       body and the deck both take a warm pool of light. The fixture is a real prop:
       from the front camera it stands behind the car and only the head clears the
       roof, while the profile and rear views show the whole stand.
+- [x] **M3e Chapters over the drive:** the three narrative chapters moved from a
+      static block under the drive into the pinned stage, so one scroll gesture
+      turns the car, changes its paint and advances the words. Chapters occupy a
+      left column over a soft left-to-right scrim (kept subtle so the car still
+      reads through it) and the camera aim is pushed off the car so it sits to the
+      right, clear of the column. The shell sweeps continuously between three
+      catalogue paints (`aerolite` → `sand` → `copper`) by sampling progress in
+      `useFrame`; no per-frame React render. The sweep ends on copper because the
+      darkest finishes read as a void against the dark deck.
 - [x] **M2 3D foundation:** the VELA 3D render, a progressive viewer with an SVG
       fallback profile, WebGL probe and reduced-motion handling. Started as a
       procedural loft, then replaced with a real car mesh (`public/sports_car.glb`)

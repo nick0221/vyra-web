@@ -27,6 +27,8 @@ const smoothstep = (x: number) => x * x * (3 - 2 * x);
 /** Widest the car gets on screen (the profile view) plus a margin, in metres. */
 const HALF_WIDTH = 2.55;
 
+const WORLD_UP = new THREE.Vector3(0, 1, 0);
+
 /** Distance the keyframes are authored at. The fit only ever pulls further out. */
 const NOMINAL_DISTANCE = 9;
 
@@ -82,6 +84,9 @@ function CameraDrive({ progress }: { progress: { current: number } }) {
   const pos = useMemo(() => new THREE.Vector3(), []);
   const look = useMemo(() => new THREE.Vector3(), []);
   const focus = useMemo(() => new THREE.Vector3(), []);
+  const forward = useMemo(() => new THREE.Vector3(), []);
+  const right = useMemo(() => new THREE.Vector3(), []);
+  const aim = useMemo(() => new THREE.Vector3(), []);
   const seeded = useRef(false);
 
   useFrame(() => {
@@ -97,8 +102,18 @@ function CameraDrive({ progress }: { progress: { current: number } }) {
 
     camera.position.lerp(pos, 0.12);
     focus.lerp(look, 0.12);
-    camera.lookAt(focus);
-    if (controls?.target) controls.target.copy(focus);
+
+    // Aim slightly to one side of the car so it sits off centre and the chapter
+    // column stays clear. Derived from the current view direction, not from the
+    // camera orientation, so the offset cannot feed back into itself.
+    forward.copy(focus).sub(camera.position).normalize();
+    right.crossVectors(forward, WORLD_UP).normalize();
+    const shift =
+      FRAMING_SHIFT * smoothstep(THREE.MathUtils.clamp(t / FRAMING_RAMP, 0, 1));
+    aim.copy(focus).addScaledVector(right, -shift);
+
+    camera.lookAt(aim);
+    if (controls?.target) controls.target.copy(aim);
   });
 
   return null;
@@ -120,6 +135,25 @@ export const WHEEL_FINISHES: Record<string, { trim: string; roughness: number }>
   satin: { trim: "#d5d1c7", roughness: 0.26 },
   polished: { trim: "#f4f1ea", roughness: 0.07 },
 };
+
+/**
+ * The paints the home drive walks the shell through, front to rear. The model
+ * lerps between neighbours, so the finish changes continuously rather than
+ * jumping at a chapter break. Order is the only thing to change to retune it.
+ * Deliberately ends on copper: the darkest finishes read as a void against the
+ * dark deck, so the closing frame wants a warm one.
+ */
+const PAINT_DRIVE = [PAINTS.aerolite, PAINTS.sand, PAINTS.copper];
+
+/**
+ * How far the aim is pushed off the car, in metres, once the opening copy has
+ * gone. Aiming to one side of the car moves the car to the other side of the
+ * frame, which clears a column for the chapters without resizing the canvas.
+ */
+const FRAMING_SHIFT = 1.4;
+
+/** Progress at which the framing shift has fully taken effect. */
+const FRAMING_RAMP = 0.22;
 
 /**
  * Projects world-space anchors into screen pixels and writes the result straight
@@ -376,7 +410,13 @@ export default function VehicleScene({
       </Environment>
 
       <Suspense fallback={null}>
-        <VehicleModel paint={paint} wheelFinish={finish} onReady={onReady} />
+        <VehicleModel
+          paint={paint}
+          paintStops={driveProgress ? PAINT_DRIVE : undefined}
+          paintProgress={driveProgress}
+          wheelFinish={finish}
+          onReady={onReady}
+        />
       </Suspense>
 
       <VehiclePlatform />

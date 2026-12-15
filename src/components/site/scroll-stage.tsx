@@ -5,41 +5,57 @@ import { useEffect, useRef, useState } from "react";
 
 import { VehicleViewer } from "@/components/three/vehicle-viewer";
 import { buttonStyles } from "@/components/ui/button";
+import { cn } from "@/lib/cn";
+import { narrative } from "@/lib/site";
 import { headline } from "@/lib/vehicle/spec";
 
-const stages = [
-  { index: "01", label: "Front" },
-  { index: "02", label: "Profile" },
-  { index: "03", label: "Rear" },
-] as const;
-
-/** Where each stage becomes current, as a fraction of the drive's progress. */
-const stageBreaks = [0.3, 0.7];
+/** Where each chapter becomes current, as a fraction of the drive's progress. */
+const chapterBreaks = [0.3, 0.7];
 
 /** Progress at which the display furniture has finished fading in. */
 const CHROME_FADE = 0.12;
 
+type Chapter = (typeof narrative)[number];
+
+function ChapterCopy({ chapter }: { chapter: Chapter }) {
+  return (
+    <article>
+      <p className="label text-copper-bright">
+        {chapter.index} · {chapter.kicker}
+      </p>
+      <h3 className="mt-5 max-w-[22ch] font-display text-2xl leading-[1.06] tracking-[-0.015em] text-balance text-bone lg:text-4xl">
+        {chapter.title}
+      </h3>
+      <p className="mt-5 max-w-[36ch] text-sm leading-relaxed text-ash lg:text-base">
+        {chapter.body}
+      </p>
+    </article>
+  );
+}
+
 /**
- * The home hero: a scroll-driven 3D drive with the car's figures pinned beneath it.
+ * The home hero: a scroll-driven 3D drive with the chapters spoken over it.
  *
- * A tall track pins a full-viewport stage; scrolling through the track sweeps the
- * camera round the car. Progress is written to a ref that the scene reads inside
- * `useFrame`, so the scroll never causes a React render.
+ * A tall track pins a full-viewport stage. Scrolling sweeps the camera round the
+ * car, walks its paint through the catalogue, and advances the chapter — three
+ * chapters, three camera stops, one gesture. Progress is written to a ref the
+ * scene reads inside `useFrame`, so the scroll never causes a React render; only
+ * the chapter index is state, and it changes twice.
  *
- * The strip, the stage badge and the buttons are held back until the car has
- * pinned, so the first thing on screen is the car alone — the specification is
- * the reveal, not the opening. No scroll-jacking; the page keeps moving at the
- * visitor's speed.
+ * The chapters sit in a column on the left and the car is aimed off-centre to
+ * clear it (see `FRAMING_SHIFT` in the scene). The furniture fades in once the
+ * car has pinned, so the car is the opening and the words are the reveal. No
+ * scroll-jacking.
  *
- * Under reduced motion the track collapses to a normal block, nothing is faded
- * in by script, and the scene keeps its static three-quarter view.
+ * Under reduced motion the track collapses, nothing is faded in by script, and
+ * the chapters render as a plain stacked column under the still car.
  */
 export function ScrollStage() {
   const trackRef = useRef<HTMLDivElement>(null);
   const barRef = useRef<HTMLDivElement>(null);
   const chromeRef = useRef<HTMLDivElement>(null);
   const progressRef = useRef(0);
-  const [stage, setStage] = useState(0);
+  const [chapter, setChapter] = useState(0);
 
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -63,8 +79,9 @@ export function ScrollStage() {
         );
       }
 
-      const next = progress < stageBreaks[0] ? 0 : progress < stageBreaks[1] ? 1 : 2;
-      setStage((previous) => (previous === next ? previous : next));
+      const next =
+        progress < chapterBreaks[0] ? 0 : progress < chapterBreaks[1] ? 1 : 2;
+      setChapter((previous) => (previous === next ? previous : next));
     };
 
     const onScroll = () => {
@@ -81,8 +98,6 @@ export function ScrollStage() {
       if (frame) cancelAnimationFrame(frame);
     };
   }, []);
-
-  const current = stages[stage];
 
   return (
     <section
@@ -103,13 +118,28 @@ export function ScrollStage() {
           ref={chromeRef}
           className="pointer-events-none absolute inset-0 transition-opacity duration-500"
         >
-          <div className="mx-auto flex w-full max-w-[1440px] justify-end px-6 pt-24 md:px-10 lg:px-16">
-            <p className="flex items-baseline gap-3">
-              <span className="label text-copper-bright">{current.index}</span>
-              <span className="font-display text-xl tracking-[-0.01em] text-bone">
-                {current.label}
-              </span>
-            </p>
+          <div
+            aria-hidden="true"
+            className="absolute inset-y-0 left-0 w-full max-w-[52rem] bg-[linear-gradient(90deg,rgba(11,10,9,0.94)_0%,rgba(11,10,9,0.82)_42%,rgba(11,10,9,0)_100%)] motion-reduce:hidden"
+          />
+
+          <div className="absolute inset-y-0 left-0 flex max-w-[36rem] items-center px-6 motion-reduce:hidden md:px-10 lg:px-16">
+            <div className="grid">
+              {narrative.map((item, index) => (
+                <div
+                  key={item.index}
+                  aria-hidden={index !== chapter}
+                  className={cn(
+                    "col-start-1 row-start-1 transition-[opacity,transform] duration-700 ease-out",
+                    index === chapter
+                      ? "translate-y-0 opacity-100"
+                      : "pointer-events-none translate-y-2 opacity-0",
+                  )}
+                >
+                  <ChapterCopy chapter={item} />
+                </div>
+              ))}
+            </div>
           </div>
 
           <div className="absolute inset-x-0 bottom-0 motion-reduce:static motion-reduce:mt-8">
@@ -146,6 +176,14 @@ export function ScrollStage() {
               </div>
             </div>
           </div>
+        </div>
+      </div>
+
+      <div className="mx-auto hidden w-full max-w-[1440px] px-6 pb-8 motion-reduce:block md:px-10 lg:px-16">
+        <div className="flex flex-col gap-12">
+          {narrative.map((item) => (
+            <ChapterCopy key={item.index} chapter={item} />
+          ))}
         </div>
       </div>
     </section>

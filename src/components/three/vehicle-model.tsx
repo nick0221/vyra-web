@@ -1,8 +1,8 @@
 "use client";
 
 import { useGLTF } from "@react-three/drei";
-import { useThree } from "@react-three/fiber";
-import { useEffect, useMemo } from "react";
+import { useFrame, useThree } from "@react-three/fiber";
+import { useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 
 import { VEHICLE } from "@/lib/vehicle/geometry";
@@ -126,15 +126,61 @@ function tuneMaterial(source: THREE.Material, paint: Paint, finish: Finish): THR
 
 export function VehicleModel({
   paint,
+  paintStops,
+  paintProgress,
   wheelFinish,
   onReady,
 }: {
   paint: Paint;
+  /** Stop list for the drive's colour sweep; only used with `paintProgress`. */
+  paintStops?: Paint[];
+  /** Scroll progress (0→1) that walks the shell through `paintStops`. */
+  paintProgress?: { current: number };
   wheelFinish: Finish;
   onReady?: () => void;
 }) {
   const scene = useGLTF(MODEL_URL).scene;
   const invalidate = useThree((state) => state.invalidate);
+
+  /** Shell materials only — the parts `tuneMaterial` repainted body colour. */
+  const body = useRef<THREE.MeshPhysicalMaterial[]>([]);
+
+  const stops = useMemo(
+    () =>
+      (paintStops ?? []).map((stop) => ({
+        colour: new THREE.Color(stop.colour),
+        metalness: stop.metalness,
+        roughness: stop.roughness,
+      })),
+    [paintStops],
+  );
+  const sweep = useMemo(() => new THREE.Color(), []);
+
+  /**
+   * The colour sweep across the drive. Written straight onto the shell material
+   * each frame, so the paint changes continuously instead of stepping between
+   * finishes at the chapter breaks.
+   */
+  useFrame(() => {
+    if (!paintProgress || stops.length < 2) return;
+
+    const t = THREE.MathUtils.clamp(paintProgress.current ?? 0, 0, 1);
+    const position = t * (stops.length - 1);
+    const index = Math.min(Math.floor(position), stops.length - 2);
+    const a = stops[index];
+    const b = stops[index + 1];
+    const f = position - index;
+
+    sweep.copy(a.colour).lerp(b.colour, f);
+    const metalness = a.metalness + (b.metalness - a.metalness) * f;
+    const roughness = a.roughness + (b.roughness - a.roughness) * f;
+
+    for (const material of body.current) {
+      material.color.copy(sweep);
+      material.metalness = metalness;
+      material.roughness = roughness;
+    }
+  });
 
   const fit = useMemo(() => {
     scene.updateMatrixWorld(true);
@@ -152,11 +198,16 @@ export function VehicleModel({
 
   useEffect(() => {
     const cache = new Map<THREE.Material, THREE.Material>();
+    body.current = [];
+
     const tune = (source: THREE.Material) => {
       let material = cache.get(source);
       if (!material) {
         material = tuneMaterial(source, paint, wheelFinish);
         cache.set(source, material);
+        if (BODY_MATERIALS.includes((source.name || "").toLowerCase())) {
+          body.current.push(material as THREE.MeshPhysicalMaterial);
+        }
       }
       return material;
     };
