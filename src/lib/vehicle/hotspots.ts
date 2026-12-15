@@ -29,7 +29,7 @@ export const hotspots: Hotspot[] = [
     title: "Lamp blade",
     kicker: "Lighting",
     body: "One light, one line. The lamp is recessed into a dark band pressed into the nose rather than grafted onto it, so nothing interrupts the front surface.",
-    anchor: [shoulderX * 0.45, 0.62, -2.31],
+    anchor: [shoulderX * 0.45, 0.56, -2.31],
   },
   {
     id: "canopy",
@@ -45,7 +45,7 @@ export const hotspots: Hotspot[] = [
     title: "Shoulder",
     kicker: "Body",
     body: "The widest point of the car sits deliberately low, just above the wheels. Everything above it tucks inward, which is what makes the car look planted rather than tall.",
-    anchor: [shoulderX * 0.98, 0.69, 0.2],
+    anchor: [shoulderX * 0.98, 0.75, 0.2],
   },
   {
     id: "sill",

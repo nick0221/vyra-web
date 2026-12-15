@@ -230,12 +230,12 @@ function Vehicle({
       </mesh>
 
       {/* Front light blade, recessed into a dark band on the nose panel */}
-      <mesh position={[0, 0.615, -2.312]}>
-        <boxGeometry args={[1.08, 0.055, 0.016]} />
+      <mesh position={[0, 0.56, -2.312]}>
+        <boxGeometry args={[1.12, 0.055, 0.016]} />
         <meshStandardMaterial color="#0a0a0a" roughness={0.8} metalness={0.2} />
       </mesh>
-      <mesh position={[0, 0.615, -2.318]}>
-        <boxGeometry args={[1.02, 0.018, 0.014]} />
+      <mesh position={[0, 0.56, -2.318]}>
+        <boxGeometry args={[1.06, 0.018, 0.014]} />
         <meshStandardMaterial
           color="#fff8ea"
           emissive="#ffeed2"
@@ -279,6 +279,12 @@ function Vehicle({
       <mesh position={[0, 0.245, -2.288]}>
         <boxGeometry args={[1.24, 0.115, 0.05]} />
         <meshStandardMaterial color="#0d0c0b" roughness={0.9} metalness={0.2} />
+      </mesh>
+
+      {/* Splitter blade — grounds the nose and stops the front reading as a wall */}
+      <mesh position={[0, 0.195, -2.335]}>
+        <boxGeometry args={[1.42, 0.028, 0.16]} />
+        <meshStandardMaterial color="#0b0b0a" roughness={0.92} metalness={0.12} />
       </mesh>
 
       {WHEEL_POSITIONS.map((wheel) => (

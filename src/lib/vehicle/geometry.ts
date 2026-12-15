@@ -47,11 +47,11 @@ export type Section = {
 const EDGE_STEPS = 4;
 const CORNER_STEPS = 3;
 /**
- * Fillet size per interior vertex: floor corner, shoulder, top corner. The
- * shoulder is deliberately tight — that crease is what reads as a car's
- * character line instead of a loaf of bread.
+ * Fillet size per interior vertex: rocker, shoulder, beltline corner. Kept tight
+ * on purpose — a car reads as panels and creases, not as one soft volume. A big
+ * fillet here is exactly what turns the body into a loaf of bread.
  */
-const ROUNDS = [0.26, 0.16, 0.18];
+const ROUNDS = [0.12, 0.10, 0.12];
 
 /**
  * The right-hand half of a section outline, from the floor centre up to the top
@@ -121,98 +121,140 @@ function ringPoints(s: Section): [number, number][] {
 }
 
 /**
- * Lower body: nose to tail.
+ * Lower body: nose to tail, described by four numbers per station and derived
+ * into a full section. The derivation is the whole trick:
  *
- * The `yBottom` column is not a flat floor — it lifts to 0.53 (and the floor
- * widens to the tyre's outer face) over each axle. That single change cuts the
- * wheel arches: the loft's lower edge becomes the arch line and the flared floor
- * becomes the arch lip. It is the cheapest way to get a believable car out of a
- * pure loft, with no booleans and no CSG dependency.
+ * - The widest point (`halfWidth`) sits high, only 0.14 m below the beltline, so
+ *   the sides are near-vertical and the bonnet/deck panel is wide and flat. Put
+ *   that widest point at mid-height instead and the car becomes a barrel.
+ * - The beltline corner tucks in only 0.035 m from the widest point, giving a
+ *   crisp shoulder instead of a domed top.
+ * - The rocker between the wheels tucks in 0.12 m; over an arch the lower edge
+ *   runs out to the arch lip instead, so the fender stays flat over the tyre.
  *
- * The nose and tail are near-vertical kamm faces, so the light bars have a flat
- * panel to sit on instead of poking through a taper.
+ * `yBottom` lifts to 0.75 over each axle — that is the wheel arch. The loop is
+ * sampled finely around the axle so the cut is a clean circle of radius 0.40,
+ * clearing the 0.35 m tyre by a consistent margin.
  */
-export const BODY_SECTIONS: Section[] = [
-  // Nose — flat bonnet, near-vertical front face
-  { z: -2.31, halfWidth: 0.685, topHalfWidth: 0.60, bottomHalfWidth: 0.60, yBottom: 0.30, yTop: 0.795, shoulderY: 0.50 },
-  { z: -2.29, halfWidth: 0.775, topHalfWidth: 0.68, bottomHalfWidth: 0.66, yBottom: 0.285, yTop: 0.800, shoulderY: 0.55 },
-  { z: -2.24, halfWidth: 0.860, topHalfWidth: 0.745, bottomHalfWidth: 0.72, yBottom: 0.255, yTop: 0.806, shoulderY: 0.60 },
-  { z: -2.14, halfWidth: 0.925, topHalfWidth: 0.795, bottomHalfWidth: 0.775, yBottom: 0.225, yTop: 0.812, shoulderY: 0.645 },
-  { z: -2.02, halfWidth: 0.958, topHalfWidth: 0.823, bottomHalfWidth: 0.80, yBottom: 0.20, yTop: 0.818, shoulderY: 0.672 },
-  { z: -1.92, halfWidth: 0.970, topHalfWidth: 0.833, bottomHalfWidth: 0.81, yBottom: 0.17, yTop: 0.822, shoulderY: 0.685 },
-  { z: -1.88, halfWidth: 0.972, topHalfWidth: 0.835, bottomHalfWidth: 0.812, yBottom: 0.16, yTop: 0.824, shoulderY: 0.69 },
+type Station = [z: number, halfWidth: number, yTop: number, yBottom: number];
 
-  // Front arch — a circular cut of radius 0.40 about the axle at z = -1.43
-  { z: -1.84, halfWidth: 0.972, topHalfWidth: 0.835, bottomHalfWidth: 0.812, yBottom: 0.160, yTop: 0.825, shoulderY: 0.690 },
-  { z: -1.82, halfWidth: 0.974, topHalfWidth: 0.837, bottomHalfWidth: 0.90, yBottom: 0.438, yTop: 0.828, shoulderY: 0.705 },
-  { z: -1.76, halfWidth: 0.977, topHalfWidth: 0.839, bottomHalfWidth: 0.935, yBottom: 0.576, yTop: 0.832, shoulderY: 0.735 },
-  { z: -1.68, halfWidth: 0.979, topHalfWidth: 0.841, bottomHalfWidth: 0.955, yBottom: 0.662, yTop: 0.836, shoulderY: 0.765 },
-  { z: -1.58, halfWidth: 0.981, topHalfWidth: 0.844, bottomHalfWidth: 0.968, yBottom: 0.721, yTop: 0.841, shoulderY: 0.788 },
-  { z: -1.50, halfWidth: 0.982, topHalfWidth: 0.845, bottomHalfWidth: 0.972, yBottom: 0.744, yTop: 0.845, shoulderY: 0.800 },
-  { z: -1.43, halfWidth: 0.983, topHalfWidth: 0.846, bottomHalfWidth: 0.974, yBottom: 0.750, yTop: 0.848, shoulderY: 0.804 },
-  { z: -1.36, halfWidth: 0.982, topHalfWidth: 0.845, bottomHalfWidth: 0.972, yBottom: 0.744, yTop: 0.851, shoulderY: 0.800 },
-  { z: -1.28, halfWidth: 0.981, topHalfWidth: 0.844, bottomHalfWidth: 0.968, yBottom: 0.721, yTop: 0.854, shoulderY: 0.788 },
-  { z: -1.18, halfWidth: 0.979, topHalfWidth: 0.841, bottomHalfWidth: 0.955, yBottom: 0.662, yTop: 0.858, shoulderY: 0.765 },
-  { z: -1.10, halfWidth: 0.977, topHalfWidth: 0.839, bottomHalfWidth: 0.935, yBottom: 0.576, yTop: 0.861, shoulderY: 0.735 },
-  { z: -1.04, halfWidth: 0.975, topHalfWidth: 0.837, bottomHalfWidth: 0.90, yBottom: 0.438, yTop: 0.864, shoulderY: 0.705 },
-  { z: -1.00, halfWidth: 0.973, topHalfWidth: 0.836, bottomHalfWidth: 0.83, yBottom: 0.160, yTop: 0.866, shoulderY: 0.692 },
-  { z: -0.96, halfWidth: 0.971, topHalfWidth: 0.834, bottomHalfWidth: 0.80, yBottom: 0.160, yTop: 0.868, shoulderY: 0.69 },
+function bodySection([z, halfWidth, yTop, yBottom]: Station): Section {
+  const overArch = yBottom > 0.35;
+
+  return {
+    z,
+    halfWidth,
+    topHalfWidth: halfWidth - 0.035,
+    bottomHalfWidth: overArch ? halfWidth - 0.012 : halfWidth - 0.12,
+    yBottom,
+    yTop,
+    shoulderY: yTop - 0.14,
+  };
+}
+
+const BODY_STATIONS: Station[] = [
+  // Nose — wide front face with a wedge bonnet that drops to the leading edge
+  [-2.31, 0.82, 0.68, 0.28],
+  [-2.29, 0.87, 0.70, 0.26],
+  [-2.24, 0.925, 0.735, 0.235],
+  [-2.14, 0.955, 0.775, 0.21],
+  [-2.02, 0.968, 0.80, 0.185],
+  [-1.92, 0.972, 0.812, 0.168],
+  [-1.88, 0.974, 0.82, 0.16],
+
+  // Front arch — circular cut, radius 0.40, about the axle at z = -1.43
+  [-1.84, 0.976, 0.828, 0.16],
+  [-1.82, 0.977, 0.83, 0.44],
+  [-1.76, 0.979, 0.833, 0.58],
+  [-1.68, 0.981, 0.836, 0.665],
+  [-1.58, 0.982, 0.84, 0.722],
+  [-1.50, 0.983, 0.845, 0.745],
+  [-1.43, 0.984, 0.848, 0.75],
+  [-1.36, 0.983, 0.851, 0.745],
+  [-1.28, 0.982, 0.854, 0.722],
+  [-1.18, 0.98, 0.858, 0.665],
+  [-1.10, 0.977, 0.861, 0.58],
+  [-1.04, 0.975, 0.864, 0.44],
+  [-1.00, 0.973, 0.866, 0.16],
 
   // Sill between the arches
-  { z: -0.70, halfWidth: 0.975, topHalfWidth: 0.838, bottomHalfWidth: 0.795, yBottom: 0.157, yTop: 0.874, shoulderY: 0.68 },
-  { z: -0.35, halfWidth: 0.979, topHalfWidth: 0.843, bottomHalfWidth: 0.79, yBottom: 0.155, yTop: 0.880, shoulderY: 0.685 },
-  { z: 0.00, halfWidth: 0.983, topHalfWidth: 0.848, bottomHalfWidth: 0.79, yBottom: 0.155, yTop: 0.887, shoulderY: 0.692 },
-  { z: 0.35, halfWidth: 0.986, topHalfWidth: 0.852, bottomHalfWidth: 0.795, yBottom: 0.157, yTop: 0.893, shoulderY: 0.70 },
-  { z: 0.70, halfWidth: 0.988, topHalfWidth: 0.855, bottomHalfWidth: 0.80, yBottom: 0.16, yTop: 0.899, shoulderY: 0.707 },
-  { z: 0.93, halfWidth: 0.987, topHalfWidth: 0.854, bottomHalfWidth: 0.81, yBottom: 0.17, yTop: 0.902, shoulderY: 0.71 },
-  { z: 0.96, halfWidth: 0.986, topHalfWidth: 0.853, bottomHalfWidth: 0.84, yBottom: 0.25, yTop: 0.903, shoulderY: 0.715 },
+  [-0.70, 0.977, 0.873, 0.155],
+  [-0.35, 0.981, 0.879, 0.153],
+  [0.0, 0.985, 0.885, 0.152],
+  [0.35, 0.988, 0.891, 0.154],
+  [0.70, 0.99, 0.897, 0.157],
+  [0.93, 0.989, 0.901, 0.163],
+  [0.96, 0.988, 0.903, 0.25],
 
-  // Rear arch — the same circular cut about the axle at z = +1.43
-  { z: 1.00, halfWidth: 0.986, topHalfWidth: 0.853, bottomHalfWidth: 0.83, yBottom: 0.160, yTop: 0.904, shoulderY: 0.72 },
-  { z: 1.04, halfWidth: 0.987, topHalfWidth: 0.854, bottomHalfWidth: 0.90, yBottom: 0.438, yTop: 0.905, shoulderY: 0.735 },
-  { z: 1.10, halfWidth: 0.987, topHalfWidth: 0.854, bottomHalfWidth: 0.935, yBottom: 0.576, yTop: 0.905, shoulderY: 0.755 },
-  { z: 1.18, halfWidth: 0.988, topHalfWidth: 0.855, bottomHalfWidth: 0.955, yBottom: 0.662, yTop: 0.907, shoulderY: 0.775 },
-  { z: 1.28, halfWidth: 0.990, topHalfWidth: 0.857, bottomHalfWidth: 0.968, yBottom: 0.721, yTop: 0.908, shoulderY: 0.795 },
-  { z: 1.36, halfWidth: 0.991, topHalfWidth: 0.858, bottomHalfWidth: 0.972, yBottom: 0.744, yTop: 0.910, shoulderY: 0.805 },
-  { z: 1.43, halfWidth: 0.992, topHalfWidth: 0.859, bottomHalfWidth: 0.974, yBottom: 0.750, yTop: 0.911, shoulderY: 0.808 },
-  { z: 1.50, halfWidth: 0.991, topHalfWidth: 0.858, bottomHalfWidth: 0.972, yBottom: 0.744, yTop: 0.911, shoulderY: 0.805 },
-  { z: 1.58, halfWidth: 0.989, topHalfWidth: 0.856, bottomHalfWidth: 0.955, yBottom: 0.721, yTop: 0.910, shoulderY: 0.795 },
-  { z: 1.68, halfWidth: 0.987, topHalfWidth: 0.854, bottomHalfWidth: 0.935, yBottom: 0.662, yTop: 0.909, shoulderY: 0.775 },
-  { z: 1.76, halfWidth: 0.985, topHalfWidth: 0.852, bottomHalfWidth: 0.90, yBottom: 0.576, yTop: 0.908, shoulderY: 0.755 },
-  { z: 1.82, halfWidth: 0.984, topHalfWidth: 0.851, bottomHalfWidth: 0.86, yBottom: 0.438, yTop: 0.907, shoulderY: 0.73 },
-  { z: 1.86, halfWidth: 0.982, topHalfWidth: 0.849, bottomHalfWidth: 0.80, yBottom: 0.160, yTop: 0.906, shoulderY: 0.715 },
+  // Rear arch — same cut about the axle at z = +1.43
+  [1.0, 0.988, 0.904, 0.16],
+  [1.04, 0.989, 0.905, 0.44],
+  [1.10, 0.989, 0.906, 0.58],
+  [1.18, 0.99, 0.907, 0.665],
+  [1.28, 0.991, 0.908, 0.722],
+  [1.36, 0.992, 0.91, 0.745],
+  [1.43, 0.993, 0.911, 0.75],
+  [1.50, 0.992, 0.912, 0.745],
+  [1.58, 0.991, 0.912, 0.722],
+  [1.68, 0.989, 0.911, 0.665],
+  [1.76, 0.987, 0.91, 0.58],
+  [1.82, 0.985, 0.909, 0.44],
+  [1.86, 0.983, 0.908, 0.16],
 
-  // Rear haunch and kamm tail — flat deck, near-vertical tail face
-  { z: 1.90, halfWidth: 0.978, topHalfWidth: 0.846, bottomHalfWidth: 0.80, yBottom: 0.18, yTop: 0.902, shoulderY: 0.70 },
-  { z: 2.00, halfWidth: 0.965, topHalfWidth: 0.834, bottomHalfWidth: 0.795, yBottom: 0.18, yTop: 0.897, shoulderY: 0.69 },
-  { z: 2.10, halfWidth: 0.940, topHalfWidth: 0.812, bottomHalfWidth: 0.785, yBottom: 0.18, yTop: 0.891, shoulderY: 0.675 },
-  { z: 2.20, halfWidth: 0.900, topHalfWidth: 0.778, bottomHalfWidth: 0.76, yBottom: 0.19, yTop: 0.884, shoulderY: 0.655 },
-  { z: 2.27, halfWidth: 0.860, topHalfWidth: 0.742, bottomHalfWidth: 0.735, yBottom: 0.20, yTop: 0.878, shoulderY: 0.638 },
-  { z: 2.31, halfWidth: 0.840, topHalfWidth: 0.725, bottomHalfWidth: 0.72, yBottom: 0.21, yTop: 0.874, shoulderY: 0.628 },
+  // Rear haunch and kamm tail
+  [1.90, 0.979, 0.905, 0.17],
+  [2.00, 0.966, 0.899, 0.18],
+  [2.10, 0.941, 0.893, 0.19],
+  [2.20, 0.901, 0.886, 0.20],
+  [2.27, 0.861, 0.88, 0.21],
+  [2.31, 0.821, 0.874, 0.22],
 ];
+
+export const BODY_SECTIONS: Section[] = BODY_STATIONS.map(bodySection);
 
 /**
- * Glasshouse: a single-piece canopy. Its widest point sits only a few
- * centimetres inboard of the body's shoulder, so side glass is visible from
- * three-quarter and profile views instead of hiding under a wide shelf. The
- * base ring is sunk below the body's top panel at every station, so the loft's
- * flat underside never shows through as a dark shelf.
+ * Glasshouse: one long fastback canopy. It starts at the cowl (z ≈ -0.98), so the
+ * bonnet is long; it runs a low, gently crowned roof; and it flows down to the
+ * deck at the tail. Every section is widest low and tapers to the roof, which is
+ * the tumblehome that makes a cabin read as glass rather than a helmet.
+ *
+ * The base ring is sunk ~0.03 m into the body's top panel at every station, so
+ * the canopy's own floor never appears as a dark shelf between glass and paint.
  */
-export const GREENHOUSE_SECTIONS: Section[] = [
-  { z: -0.78, halfWidth: 0.700, topHalfWidth: 0.655, bottomHalfWidth: 0.680, yBottom: 0.838, yTop: 0.950, shoulderY: 0.900 },
-  { z: -0.72, halfWidth: 0.735, topHalfWidth: 0.685, bottomHalfWidth: 0.710, yBottom: 0.845, yTop: 1.010, shoulderY: 0.930 },
-  { z: -0.52, halfWidth: 0.765, topHalfWidth: 0.705, bottomHalfWidth: 0.745, yBottom: 0.855, yTop: 1.075, shoulderY: 0.960 },
-  { z: -0.28, halfWidth: 0.790, topHalfWidth: 0.720, bottomHalfWidth: 0.775, yBottom: 0.860, yTop: 1.145, shoulderY: 1.005 },
-  { z: 0.00, halfWidth: 0.800, topHalfWidth: 0.720, bottomHalfWidth: 0.785, yBottom: 0.858, yTop: 1.225, shoulderY: 1.055 },
-  { z: 0.28, halfWidth: 0.800, topHalfWidth: 0.700, bottomHalfWidth: 0.785, yBottom: 0.868, yTop: 1.278, shoulderY: 1.095 },
-  { z: 0.56, halfWidth: 0.790, topHalfWidth: 0.675, bottomHalfWidth: 0.775, yBottom: 0.872, yTop: 1.298, shoulderY: 1.115 },
-  { z: 0.84, halfWidth: 0.768, topHalfWidth: 0.640, bottomHalfWidth: 0.752, yBottom: 0.878, yTop: 1.292, shoulderY: 1.110 },
-  { z: 1.10, halfWidth: 0.735, topHalfWidth: 0.585, bottomHalfWidth: 0.720, yBottom: 0.878, yTop: 1.240, shoulderY: 1.075 },
-  { z: 1.32, halfWidth: 0.690, topHalfWidth: 0.525, bottomHalfWidth: 0.672, yBottom: 0.874, yTop: 1.150, shoulderY: 1.005 },
-  { z: 1.50, halfWidth: 0.640, topHalfWidth: 0.455, bottomHalfWidth: 0.622, yBottom: 0.868, yTop: 1.040, shoulderY: 0.945 },
-  { z: 1.62, halfWidth: 0.595, topHalfWidth: 0.400, bottomHalfWidth: 0.575, yBottom: 0.862, yTop: 0.945, shoulderY: 0.900 },
-  { z: 1.68, halfWidth: 0.560, topHalfWidth: 0.365, bottomHalfWidth: 0.540, yBottom: 0.858, yTop: 0.900, shoulderY: 0.880 },
+type GlassStation = [z: number, halfWidth: number, roofHalfWidth: number, yBottom: number, yTop: number];
+
+function glassSection([z, halfWidth, roofHalfWidth, yBottom, yTop]: GlassStation): Section {
+  return {
+    z,
+    halfWidth,
+    topHalfWidth: roofHalfWidth,
+    bottomHalfWidth: halfWidth - 0.02,
+    yBottom,
+    yTop,
+    shoulderY: Math.min(yBottom + 0.06, yTop - 0.02),
+  };
+}
+
+const GLASS_STATIONS: GlassStation[] = [
+  // Cowl / A-pillar base
+  [-0.98, 0.62, 0.575, 0.835, 0.93],
+  [-0.9, 0.71, 0.66, 0.838, 0.985],
+  [-0.7, 0.8, 0.72, 0.842, 1.06],
+  [-0.45, 0.85, 0.745, 0.846, 1.135],
+  [-0.15, 0.87, 0.725, 0.851, 1.2],
+  // Roof crown
+  [0.15, 0.86, 0.69, 0.857, 1.25],
+  [0.42, 0.84, 0.64, 0.862, 1.272],
+  [0.7, 0.81, 0.59, 0.866, 1.266],
+  // Fastback: rear glass down to the deck
+  [0.98, 0.77, 0.53, 0.872, 1.23],
+  [1.25, 0.7, 0.455, 0.876, 1.155],
+  [1.5, 0.62, 0.38, 0.88, 1.055],
+  [1.66, 0.55, 0.32, 0.878, 0.965],
+  [1.74, 0.5, 0.28, 0.875, 0.92],
 ];
+
+export const GREENHOUSE_SECTIONS: Section[] = GLASS_STATIONS.map(glassSection);
 
 /**
  * Loft a closed surface through the given sections.
