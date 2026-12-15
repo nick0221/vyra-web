@@ -100,11 +100,6 @@ export function ScrollStage() {
         </div>
 
         <div
-          aria-hidden="true"
-          className="studio-grid pointer-events-none absolute inset-0 motion-reduce:hidden"
-        />
-
-        <div
           ref={chromeRef}
           className="pointer-events-none absolute inset-0 transition-opacity duration-500"
         >

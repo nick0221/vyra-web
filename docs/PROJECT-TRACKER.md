@@ -37,6 +37,12 @@ Last verified build: **passing** (`npm run build`, Next.js 16.5.1, Turbopack)
       `Chassis`, `Cabin`). Body dimensions are read from `VEHICLE`, so the page
       cannot disagree with the model it renders. Performance figures are
       placeholders.
+- [x] **M3d Turntable:** the car stands on a solid 3D deck (a cylinder slab with a
+      copper rim) sized to its footprint, rather than floating over nothing. A
+      show-light stand on the deck edge aims a real `spotLight` at the car, so the
+      body and the deck both take a warm pool of light. The fixture is a real prop:
+      from the front camera it stands behind the car and only the head clears the
+      roof, while the profile and rear views show the whole stand.
 - [x] **M2 3D foundation:** the VELA 3D render, a progressive viewer with an SVG
       fallback profile, WebGL probe and reduced-motion handling. Started as a
       procedural loft, then replaced with a real car mesh (`public/sports_car.glb`)

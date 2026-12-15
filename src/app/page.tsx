@@ -50,7 +50,7 @@ export default function HomePage() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
       />
 
-      <section className="relative z-10 mx-auto w-full max-w-[1440px] bg-basalt px-6 pt-28 pb-16 md:px-10 lg:px-16 lg:pt-32">
+      <section className="relative z-10 mx-auto w-full max-w-[1440px] px-6 pt-28 pb-16 md:px-10 lg:px-16 lg:pt-32">
         <HeroCopy>
           <div className="border-hairline flex items-baseline justify-between gap-6 border-b pb-6">
             <p className="label text-ash">

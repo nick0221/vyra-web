@@ -89,16 +89,4 @@
     font-variant-numeric: tabular-nums;
     font-feature-settings: "tnum" 1;
   }
-
-  /*
-   * Faint vertical rules behind the hero stage. Six columns, drawn with a
-   * gradient rather than six elements, and they never intercept a pointer.
-   */
-  .studio-grid {
-    background-image: repeating-linear-gradient(
-      to right,
-      var(--color-hairline) 0 1px,
-      transparent 1px 16.6667%
-    );
-  }
 }

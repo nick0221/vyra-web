@@ -159,6 +159,111 @@ function MarkerProjector({
   return null;
 }
 
+/** Radius of the turntable, sized to the car's footprint with a little margin. */
+const PLATFORM_RADIUS = 2.7;
+
+/** Thickness of the turntable, so it reads as a slab rather than a decal. */
+const PLATFORM_DEPTH = 0.16;
+
+/**
+ * A show light: a slim mast standing on the turntable with a lamp head aimed at
+ * the car. The head carries a real spot light, so it genuinely pools light on the
+ * body and the deck, plus an emissive lens so the fixture reads as switched on.
+ */
+function PlatformLight() {
+  const mast = 1.35;
+  const x = -1.5;
+  const z = 2.1;
+
+  const target = useMemo(() => new THREE.Object3D(), []);
+  const aim = useMemo(
+    () =>
+      new THREE.Quaternion().setFromUnitVectors(
+        new THREE.Vector3(0, 0, -1),
+        new THREE.Vector3(0, 0.55, 0)
+          .sub(new THREE.Vector3(x, mast, z))
+          .normalize(),
+      ),
+    [x, z],
+  );
+
+  return (
+    <group>
+      <mesh position={[x, 0.025, z]}>
+        <cylinderGeometry args={[0.19, 0.23, 0.05, 24]} />
+        <meshStandardMaterial color="#2a2724" roughness={0.55} metalness={0.55} />
+      </mesh>
+
+      <mesh position={[x, 0.052, z]} rotation-x={-Math.PI / 2}>
+        <ringGeometry args={[0.155, 0.19, 32]} />
+        <meshBasicMaterial color="#c2612f" transparent opacity={0.7} side={THREE.DoubleSide} />
+      </mesh>
+
+      <mesh position={[x, mast / 2, z]}>
+        <cylinderGeometry args={[0.05, 0.062, mast, 16]} />
+        <meshStandardMaterial color="#7d766c" roughness={0.35} metalness={0.7} />
+      </mesh>
+
+      <mesh position={[x, mast - 0.12, z]}>
+        <boxGeometry args={[0.085, 0.24, 0.085]} />
+        <meshStandardMaterial color="#4a453f" roughness={0.4} metalness={0.65} />
+      </mesh>
+
+      <group position={[x, mast, z]} quaternion={aim}>
+        <mesh>
+          <boxGeometry args={[0.26, 0.19, 0.23]} />
+          <meshStandardMaterial color="#2a2724" roughness={0.38} metalness={0.75} />
+        </mesh>
+        <mesh position={[0, 0, -0.117]}>
+          <circleGeometry args={[0.07, 24]} />
+          <meshBasicMaterial color="#ffe9c8" toneMapped={false} />
+        </mesh>
+      </group>
+
+      <primitive object={target} position={[0, 0.55, 0]} />
+      <spotLight
+        position={[x, mast, z]}
+        target={target}
+        angle={0.42}
+        penumbra={0.8}
+        intensity={48}
+        distance={14}
+        decay={1.7}
+        color="#fff0d6"
+      />
+    </group>
+  );
+}
+
+/**
+ * The turntable the car stands on: a solid slab plus a hairline rim, so the car
+ * has a surface to sit on rather than floating in the void. Its top face sits at
+ * y = 0 so the wheels still read as touching the deck, and it is sized just
+ * inside the contact-shadow plane so the soft shadow never spills off the edge.
+ */
+function VehiclePlatform() {
+  return (
+    <group>
+      <mesh position-y={-PLATFORM_DEPTH / 2} receiveShadow>
+        <cylinderGeometry args={[PLATFORM_RADIUS, PLATFORM_RADIUS, PLATFORM_DEPTH, 96]} />
+        <meshStandardMaterial
+          color="#0e0d0c"
+          roughness={0.88}
+          metalness={0.04}
+          envMapIntensity={0.45}
+        />
+      </mesh>
+
+      <mesh rotation-x={-Math.PI / 2} position-y={0.002}>
+        <ringGeometry args={[PLATFORM_RADIUS - 0.05, PLATFORM_RADIUS, 96]} />
+        <meshBasicMaterial color="#c2612f" transparent opacity={0.55} />
+      </mesh>
+
+      <PlatformLight />
+    </group>
+  );
+}
+
 export default function VehicleScene({
   paintName = "aerolite",
   wheelFinish = "satin",
@@ -274,9 +379,11 @@ export default function VehicleScene({
         <VehicleModel paint={paint} wheelFinish={finish} onReady={onReady} />
       </Suspense>
 
+      <VehiclePlatform />
+
       <ContactShadows
         position={[0, 0.002, 0]}
-        scale={10}
+        scale={5.5}
         far={2.2}
         blur={2.4}
         opacity={0.72}
