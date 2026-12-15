@@ -103,7 +103,7 @@ Last verified build: **passing** (`npm run build`, Next.js 16.5.1, Turbopack)
 | 2026-12-15 | `feat/vehicle-model` | `feat: load a real car mesh with runtime paint, wheels and studio lighting` | ✅ verified — `origin/feat/vehicle-model` = `81c9cee` |
 | 2026-12-15 | `feat/vehicle-model` | `feat: monochrome trim — grey cladding, tail panel and interior accent` | ✅ verified — `origin/feat/vehicle-model` = `0fc704b` |
 | 2026-12-15 | `feat/home-drive` | `feat: scroll-driven 3D drive on the home hero` | ✅ verified — `origin/feat/home-drive` = `79ca7ab` |
-| 2026-12-15 | `feat/home-drive` | `feat: pinned spec strip, stage badge and specification cards` | pending push |
+| 2026-12-15 | `feat/home-drive` | `feat: pinned spec strip, stage badge and specification cards` | ✅ verified — `origin/feat/home-drive` = `e78dc14` |
 
 Branch strategy: `main` is the stable branch; each milestone ships on a
 `feat/*`, `test/*` or `chore/*` branch and merges once its checks pass.
