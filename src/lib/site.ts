@@ -29,6 +29,7 @@ export type NavItem = {
  */
 export const navigation: NavItem[] = [
   { href: "/design", label: "Design", index: "01" },
+  { href: "/configure", label: "Build", index: "02" },
 ];
 
 /** Set once /book exists. Null keeps the header free of a dead CTA. */

@@ -54,10 +54,15 @@ function subscribeMotion(onChange: () => void) {
  */
 export function VehicleViewer({
   className,
+  paintName,
+  wheelFinish,
   markerAnchors,
   markerTargetRef,
 }: {
   className?: string;
+  /** Paint and wheel ids from `src/lib/catalog.ts`. */
+  paintName?: string;
+  wheelFinish?: string;
   /** World-space anchors projected onto the overlay by the scene each frame. */
   markerAnchors?: [number, number, number][];
   markerTargetRef?: RefObject<HTMLDivElement | null>;
@@ -96,6 +101,8 @@ export function VehicleViewer({
           )}
         >
           <VehicleScene
+            paintName={paintName}
+            wheelFinish={wheelFinish}
             reducedMotion={reducedMotion}
             onReady={() => setHasFrame(true)}
             markerAnchors={markerAnchors}

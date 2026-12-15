@@ -54,6 +54,15 @@ export const PAINTS: Record<string, Paint> = {
 };
 
 /**
+ * Wheel finishes. Keys match `groups.wheels` ids in `src/lib/catalog.ts`; these
+ * are the render-only values behind each commercial option.
+ */
+export const WHEEL_FINISHES: Record<string, { trim: string; roughness: number }> = {
+  satin: { trim: "#d5d1c7", roughness: 0.26 },
+  polished: { trim: "#f4f1ea", roughness: 0.07 },
+};
+
+/**
  * One wheel. The group is rotated so the cylinder axis (local Y) points along
  * world X; everything below is therefore described in the wheel's own frame:
  * local +X is world up, local -Y is outboard on the right-hand side.
@@ -61,7 +70,17 @@ export const PAINTS: Record<string, Paint> = {
  * The tyre is a lathed tube, not a capped cylinder — a capped cylinder would put
  * a black disc across the wheel face and hide the rim behind it.
  */
-function Wheel({ x, z, side }: { x: number; z: number; side: number }) {
+function Wheel({
+  x,
+  z,
+  side,
+  finish,
+}: {
+  x: number;
+  z: number;
+  side: number;
+  finish: { trim: string; roughness: number };
+}) {
   const { wheelRadius: radius, wheelWidth: width } = VEHICLE;
   const half = width / 2;
 
@@ -116,7 +135,11 @@ function Wheel({ x, z, side }: { x: number; z: number; side: number }) {
       {/* Rim lip */}
       <mesh position={[0, face, 0]} rotation={[Math.PI / 2, 0, 0]}>
         <torusGeometry args={[0.238, 0.017, 10, 56]} />
-        <meshStandardMaterial color="#d5d1c7" metalness={1} roughness={0.24} />
+        <meshStandardMaterial
+          color={finish.trim}
+          metalness={1}
+          roughness={finish.roughness}
+        />
       </mesh>
 
       {/* Spokes */}
@@ -124,7 +147,11 @@ function Wheel({ x, z, side }: { x: number; z: number; side: number }) {
         <group key={angle} position={[0, face - side * 0.004, 0]} rotation={[0, angle, 0]}>
           <mesh position={[radius * 0.37, 0, 0]}>
             <boxGeometry args={[radius * 0.62, 0.026, 0.07]} />
-            <meshStandardMaterial color="#dcd8ce" metalness={1} roughness={0.26} />
+            <meshStandardMaterial
+              color={finish.trim}
+              metalness={1}
+              roughness={finish.roughness + 0.02}
+            />
           </mesh>
         </group>
       ))}
@@ -132,7 +159,11 @@ function Wheel({ x, z, side }: { x: number; z: number; side: number }) {
       {/* Hub */}
       <mesh position={[0, face - side * 0.012, 0]}>
         <cylinderGeometry args={[0.045, 0.05, 0.05, 24, 1]} />
-        <meshStandardMaterial color="#b9b6ae" metalness={1} roughness={0.28} />
+        <meshStandardMaterial
+          color={finish.trim}
+          metalness={1}
+          roughness={finish.roughness + 0.05}
+        />
       </mesh>
 
       {/* Caliper — copper is the only saturated colour on the car */}
@@ -155,7 +186,13 @@ function WheelWell({ side, z }: { side: number; z: number }) {
   );
 }
 
-function Vehicle({ paint }: { paint: Paint }) {
+function Vehicle({
+  paint,
+  wheelFinish,
+}: {
+  paint: Paint;
+  wheelFinish: { trim: string; roughness: number };
+}) {
   const body = useMemo(() => loftGeometry(BODY_SECTIONS), []);
   const glass = useMemo(() => loftGeometry(GREENHOUSE_SECTIONS), []);
 
@@ -249,7 +286,13 @@ function Vehicle({ paint }: { paint: Paint }) {
       ))}
 
       {WHEEL_POSITIONS.map((wheel) => (
-        <Wheel key={`${wheel.x}-${wheel.z}`} x={wheel.x} z={wheel.z} side={wheel.side} />
+        <Wheel
+          key={`${wheel.x}-${wheel.z}`}
+          x={wheel.x}
+          z={wheel.z}
+          side={wheel.side}
+          finish={wheelFinish}
+        />
       ))}
     </group>
   );
@@ -295,12 +338,14 @@ function MarkerProjector({
 
 export default function VehicleScene({
   paintName = "aerolite",
+  wheelFinish = "satin",
   reducedMotion = false,
   onReady,
   markerAnchors,
   markerTargetRef,
 }: {
-  paintName?: keyof typeof PAINTS;
+  paintName?: string;
+  wheelFinish?: string;
   reducedMotion?: boolean;
   onReady?: () => void;
   /** World-space points to project into the DOM overlay each frame. */
@@ -309,6 +354,7 @@ export default function VehicleScene({
   markerTargetRef?: RefObject<HTMLDivElement | null>;
 }) {
   const paint = PAINTS[paintName] ?? PAINTS.aerolite;
+  const finish = WHEEL_FINISHES[wheelFinish] ?? WHEEL_FINISHES.satin;
 
   return (
     <Canvas
@@ -368,7 +414,7 @@ export default function VehicleScene({
         />
       </Environment>
 
-      <Vehicle paint={paint} />
+      <Vehicle paint={paint} wheelFinish={finish} />
 
       <ContactShadows
         position={[0, 0.002, 0]}

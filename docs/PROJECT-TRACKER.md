@@ -34,15 +34,20 @@ Last verified build: **passing** (`npm run build`, Next.js 16.5.1, Turbopack)
       Markers are ordinary DOM buttons in an overlay the scene positions each
       frame — no portals. The list beside the car repeats them, so the page works
       with a keyboard, a screen reader, and with no WebGL. First navigation entry.
+- [x] **M5 Configurator:** `/configure` with the state held in the URL
+      (`?paint=&wheels=&interior=`) and every price recomputed on the server in
+      `src/lib/catalog.ts` — the browser never does the arithmetic. Native radio
+      groups; an unknown or tampered parameter falls back to that group's default.
+      Paint and wheel choices drive the model, so the option is visible, not just
+      priced. Second navigation entry.
 - [x] Documentation: README, environment template, this tracker
 
 ## IN PROGRESS
 
-- [ ] M4 design exploration on `feat/design-exploration` — built, pending review
+- [ ] M5 configurator on `feat/configurator` — built, pending review
 
 ## UPCOMING
 
-- [ ] M5 Configurator with URL state and server-verified pricing
 - [ ] M6 Booking flow: data layer, validation, email, admin inbox
 - [ ] M7 Showrooms, contact, legal, SEO, analytics
 - [ ] M8 Hardening: a11y, performance budgets, security, E2E tests
@@ -61,6 +66,7 @@ Last verified build: **passing** (`npm run build`, Next.js 16.5.1, Turbopack)
 | 2026-12-15 | `feat/design-system` | `feat: button and text-field primitives` | ✅ verified — `origin/feat/design-system` = `43adea4` |
 | 2026-12-15 | `feat/scroll-narrative` | `feat: smooth scroll and chapter narrative` | ✅ verified — `origin/feat/scroll-narrative` = `000b41c` |
 | 2026-12-15 | `feat/design-exploration` | `feat: design explorer with geometry-anchored markers` | ✅ verified — `origin/feat/design-exploration` = `b7344a8` |
+| 2026-12-15 | `feat/configurator` | `feat: server-priced configurator with URL state` | pending push |
 
 Branch strategy: `main` is the stable branch; each milestone ships on a
 `feat/*`, `test/*` or `chore/*` branch and merges once its checks pass.
@@ -71,16 +77,18 @@ Branch strategy: `main` is the stable branch; each milestone ships on a
 
 | Check | Result | Notes |
 | --- | --- | --- |
-| Production build | ✅ pass | 3 static routes (`/`, `/design`), TypeScript clean |
+| Production build | ✅ pass | 3 static routes + `/configure` partial-prerender, TypeScript clean |
 | TypeScript | ✅ pass | `tsc --noEmit` and `next build` both clean |
 | Lint | ✅ pass | `npm run lint`, zero errors/warnings |
 | Unit tests | ⚪ none yet | Vitest added at M6 |
 | E2E tests | ⚪ none yet | Playwright added at M6 |
 | Lighthouse | ⚪ not measured | Baseline at M8 |
 | Responsive check | ⚪ manual | Verified at ~320 px; wide-screen sweep still due |
-| Browser console | ✅ pass | Zero errors on `/` and `/design` in dev, after 3D mount |
+| Browser console | ✅ pass | Zero errors on `/`, `/design` and `/configure` in dev, after 3D mount |
 | 3D fallbacks | ✅ pass | SVG profile painted first; canvas crossfades over it |
 | Hotspot projection | ✅ pass | All six markers project and hide correctly when behind the camera |
+| Server-side pricing | ✅ pass | Selection changed → server recomputed `£192,400` = `184,000 + 2,400 + 3,200 + 2,800` |
+| URL tamper handling | ✅ pass | `?paint=__proto__` fell back to `aerolite`, total kept consistent |
 
 Legend: ✅ pass · ❌ fail · ⚪ not run yet
 
@@ -90,10 +98,19 @@ Legend: ✅ pass · ❌ fail · ⚪ not run yet
 
 - The VELA on the hero is a **stylised, code-authored** model, not a licensed or
   scanned asset. It reads sculptural rather than photoreal by design. No `.glb`
-  slot is wired yet; the swap point arrives with the configurator.
-- Paint is limited to four brand colours. Nothing is unlockable or priced yet.
-- Navigation holds a single entry (`/design`). The rule in `src/lib/site.ts` forbids
-  linking to routes that do not exist, so links unlock as milestones land.
+  slot is wired; a real asset would be the first thing to swap in.
+- Paint is limited to four brand colours, priced but not wired to a real finish
+  catalogue. Wheel finish is the only chassis option and changes only the trim
+  material. There is no interior geometry, so the interior choice is carried in
+  the specification and the price but is not shown on the model — stated on the
+  page rather than implied.
+- Prices are invented pre-production figures for a fictional car. Nothing is
+  orderable, reservable or payable yet.
+- The specification is not persisted anywhere. It lives only in the URL; reload
+  or share keeps it, closing the tab loses it. Persistence lands with M6.
+- Navigation holds two entries (`/design`, `/configure`). The rule in
+  `src/lib/site.ts` forbids linking to routes that do not exist, so links unlock
+  as milestones land.
 - The design explorer's hotspot copy is editorial, not sourced from a design
   programme. No measurements are published anywhere on the site.
 - Performance figures on the home page are invented pre-production numbers for a
