@@ -83,7 +83,7 @@ Last verified build: **passing** (`npm run build`, Next.js 16.5.1, Turbopack)
 | 2026-12-15 | `feat/booking` | `feat: booking flow with server-frozen configuration` | ✅ verified — `origin/feat/booking` = `aedd516` |
 | 2026-12-15 | `feat/site-pages` | `feat: showrooms, contact, legal, SEO and self-hosted analytics` | ✅ verified — `origin/feat/site-pages` = `2b23440` |
 | 2026-12-15 | `feat/vehicle-shape` | `feat: reshape VELA into a low GT — wedge bonnet, fastback cabin, splitter` | ✅ verified — `origin/feat/vehicle-shape` = `b926538` |
-| 2026-12-15 | `feat/vehicle-shape` | `feat: shutlines, door mirrors, bumper intakes, diffuser, denser wheels` | pending push |
+| 2026-12-15 | `feat/vehicle-shape` | `feat: shutlines, door mirrors, bumper intakes, diffuser, denser wheels` | ✅ verified — `origin/feat/vehicle-shape` = `086ca91` |
 
 Branch strategy: `main` is the stable branch; each milestone ships on a
 `feat/*`, `test/*` or `chore/*` branch and merges once its checks pass.
