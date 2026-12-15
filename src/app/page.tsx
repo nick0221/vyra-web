@@ -95,7 +95,7 @@ export default function HomePage() {
         className="mx-auto w-full max-w-[1440px] px-6 py-24 md:px-10 lg:px-16"
       >
         <div className="grid gap-16 lg:grid-cols-12">
-          <Reveal className="lg:col-span-4">
+          <Reveal className="lg:col-span-4" scrub>
             <p className="label text-ash">Design intent</p>
             <h2
               id="principles-heading"
@@ -109,7 +109,12 @@ export default function HomePage() {
             </p>
           </Reveal>
 
-          <Reveal className="lg:col-span-7 lg:col-start-6" stagger={0.09}>
+          <Reveal
+            className="lg:col-span-7 lg:col-start-6"
+            selector="li"
+            stagger={0.22}
+            scrub
+          >
             <ol>
               {principles.map((principle) => (
                 <li key={principle.index} className="border-hairline border-t py-8 first:border-t-0 first:pt-0">

@@ -11,7 +11,14 @@ import { useEffect, useRef, type ReactNode } from "react";
  *
  * `stagger` lifts a block's direct children one after another instead of the
  * block as a whole, which is what makes a list read as a sequence rather than
- * arrive in one piece.
+ * arrive in one piece. `selector` staggers matching descendants instead, for
+ * blocks whose children are wrappers rather than the things being read.
+ *
+ * `scrub` binds the same motion to scroll position instead of playing it once:
+ * the block resolves as the visitor scrolls through it, and un-resolves on the
+ * way back. Use it where the movement should feel like a consequence of reading
+ * rather than an entrance — a list of principles, say, so the last one only
+ * arrives once the first has been read.
  */
 export function Reveal({
   children,
@@ -19,12 +26,16 @@ export function Reveal({
   delay = 0,
   y = 18,
   stagger = 0,
+  selector,
+  scrub = false,
 }: {
   children: ReactNode;
   className?: string;
   delay?: number;
   y?: number;
   stagger?: number;
+  selector?: string;
+  scrub?: boolean;
 }) {
   const ref = useRef<HTMLDivElement>(null);
 
@@ -35,20 +46,31 @@ export function Reveal({
 
     gsap.registerPlugin(ScrollTrigger);
 
+    const matches = selector ? Array.from(element.querySelectorAll(selector)) : [];
+    const targets = matches.length
+      ? matches
+      : stagger
+        ? Array.from(element.children)
+        : element;
+
     const context = gsap.context(() => {
-      gsap.from(stagger ? Array.from(element.children) : element, {
+      gsap.from(targets, {
         autoAlpha: 0,
         y,
         duration: 0.8,
         delay,
         stagger,
         ease: "power2.out",
-        scrollTrigger: { trigger: element, start: "top 88%", once: true },
+        // Scrubbed runs get a fixed scroll distance rather than a once-only
+        // trigger, so a short block still takes a sensible amount of reading.
+        scrollTrigger: scrub
+          ? { trigger: element, start: "top 88%", end: "+=85%", scrub: 0.4 }
+          : { trigger: element, start: "top 88%", once: true },
       });
     }, element);
 
     return () => context.revert();
-  }, [delay, y, stagger]);
+  }, [delay, y, stagger, selector, scrub]);
 
   return (
     <div ref={ref} className={className}>
