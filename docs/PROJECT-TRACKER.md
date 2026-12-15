@@ -72,7 +72,7 @@ Last verified build: **passing** (`npm run build`, Next.js 16.5.1, Turbopack)
 | 2026-12-15 | `feat/scroll-narrative` | `feat: smooth scroll and chapter narrative` | ✅ verified — `origin/feat/scroll-narrative` = `000b41c` |
 | 2026-12-15 | `feat/design-exploration` | `feat: design explorer with geometry-anchored markers` | ✅ verified — `origin/feat/design-exploration` = `b7344a8` |
 | 2026-12-15 | `feat/configurator` | `feat: server-priced configurator with URL state` | ✅ verified — `origin/feat/configurator` = `2813ff0` |
-| 2026-12-15 | `feat/booking` | `feat: booking flow with server-frozen configuration` | pending push |
+| 2026-12-15 | `feat/booking` | `feat: booking flow with server-frozen configuration` | ✅ verified — `origin/feat/booking` = `aedd516` |
 
 Branch strategy: `main` is the stable branch; each milestone ships on a
 `feat/*`, `test/*` or `chore/*` branch and merges once its checks pass.
