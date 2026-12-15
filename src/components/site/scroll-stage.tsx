@@ -28,7 +28,7 @@ const chapterCount = narrative.length;
 const SCRIM_LEFT =
   "bg-[linear-gradient(90deg,rgba(11,10,9,0.94)_0%,rgba(11,10,9,0.82)_42%,rgba(11,10,9,0)_100%)]";
 const SCRIM_RIGHT =
-  "bg-[linear-gradient(270deg,rgba(11,10,9,0.96)_0%,rgba(11,10,9,0.9)_55%,rgba(11,10,9,0)_100%)]";
+  "bg-[linear-gradient(270deg,rgba(11,10,9,0.9)_0%,rgba(11,10,9,0.72)_52%,rgba(11,10,9,0)_100%)]";
 
 type Chapter = (typeof narrative)[number];
 type Card = (typeof details)[number];
@@ -204,7 +204,7 @@ export function ScrollStage() {
           <div
             aria-hidden="true"
             className={cn(
-              "absolute inset-y-0 right-0 w-full max-w-[58rem] transition-opacity duration-700 motion-reduce:hidden",
+              "absolute inset-y-0 right-0 w-full max-w-[44rem] transition-opacity duration-700 motion-reduce:hidden",
               SCRIM_RIGHT,
               spec >= 0 ? "opacity-100" : "opacity-0",
             )}
@@ -230,7 +230,7 @@ export function ScrollStage() {
             className="absolute inset-x-0 bottom-0 h-[16rem] bg-[linear-gradient(0deg,rgba(11,10,9,0.95)_0%,rgba(11,10,9,0.78)_48%,rgba(11,10,9,0)_100%)] motion-reduce:hidden"
           />
 
-          <div className="absolute top-0 right-0 bottom-[15rem] flex max-w-[32rem] items-center px-6 motion-reduce:hidden md:px-10 lg:px-16">
+          <div className="absolute top-0 right-0 bottom-[15rem] flex max-w-[28rem] items-center px-6 motion-reduce:hidden md:px-10 lg:px-16">
             <div className="grid w-full">
               {details.map((card, index) => (
                 <div

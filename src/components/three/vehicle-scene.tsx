@@ -146,13 +146,21 @@ export const WHEEL_FINISHES: Record<string, { trim: string; roughness: number }>
 };
 
 /**
- * The paints the home drive walks the shell through, front to rear. The model
- * lerps between neighbours, so the finish changes continuously rather than
- * jumping at a beat break — and it is still changing while the specification
- * cards come in. Deliberately avoids the darkest finishes: they read as a void
- * against the dark deck, and the car has to stay readable in front of the copy.
+ * The paints the home drive walks the shell through — the full catalogue.
+ *
+ * The model lerps between neighbours, so the finish changes continuously rather
+ * than jumping at a beat break, and it is still changing while the specification
+ * cards come in. Ordered warm-to-light so the drive opens on a warm body and
+ * closes on `aerolite`: the darkest finishes read as a void against the dark
+ * deck, so they belong mid-drive, never in the closing frame.
  */
-const PAINT_DRIVE = [PAINTS.aerolite, PAINTS.sand, PAINTS.copper, PAINTS.sand];
+const PAINT_DRIVE = [
+  PAINTS.sand,
+  PAINTS.copper,
+  PAINTS.verdant,
+  PAINTS.basalt,
+  PAINTS.aerolite,
+];
 
 /**
  * How far the aim is pushed off the car, in metres, once the opening copy has

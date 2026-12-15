@@ -63,6 +63,18 @@ Last verified build: **passing** (`npm run build`, Next.js 16.5.1, Turbopack)
       three-quarter camera would otherwise crop the nose off the left edge. The
       specification card laps the car's rear instead, dimmed by the right scrim, so
       the car stays whole and the copy stays legible.
+- [x] **M3h All five paints:** the drive now walks the shell through the whole
+      catalogue — `sand`, `copper`, `verdant`, `basalt`, `aerolite` — so every
+      finish on the configurator is seen on the home page. Ordered warm-to-light so
+      the darkest ones fall mid-drive and the drive still closes on a light body.
+- [x] **M3i Specification panel slimmed:** the client found the right-hand panel too
+      heavy against the car. The card column was narrowed and the right scrim eased,
+      so the car reads through behind the text instead of being half-covered.
+- [x] **M3j Compressing header:** past the hero the bar collapses to a floating
+      brand chip centred at the top of the viewport, and grows back to the full
+      width on hover or keyboard focus (`group-hover/bar` / `group-focus-within/bar`)
+      — takes its cue from ascenthelicopters.ca. No overlay, no scroll lock, and the
+      brand stays centred through the transition.
 - [x] **M2 3D foundation:** the VELA 3D render, a progressive viewer with an SVG
       fallback profile, WebGL probe and reduced-motion handling. Started as a
       procedural loft, then replaced with a real car mesh (`public/sports_car.glb`)
