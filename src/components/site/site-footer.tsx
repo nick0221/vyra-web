@@ -17,8 +17,19 @@ const legalLinks = [
  */
 export function SiteFooter() {
   return (
-    <footer className="border-hairline mt-32 border-t">
-      <div className="mx-auto w-full max-w-[1440px] px-6 md:px-10 lg:px-16">
+    <footer className="border-hairline relative mt-32 overflow-hidden border-t">
+      {/* The wordmark again, this time as the ground the footer stands on rather
+          than a block in the stack. Faded to a ghost and masked so it surfaces
+          from the bottom edge: still legible as a mark, never competing with the
+          copy. Bone at 22% over basalt leaves body text above it at ~9:1. */}
+      <span
+        aria-hidden="true"
+        className="wordmark pointer-events-none absolute inset-x-0 bottom-0 block px-6 text-[clamp(3.5rem,18vw,15rem)] leading-[0.78] text-bone/[0.22] select-none [mask-image:linear-gradient(to_top,black_30%,transparent)] md:px-10 lg:px-16"
+      >
+        {site.brand}
+      </span>
+
+      <div className="relative z-10 mx-auto w-full max-w-[1440px] px-6 md:px-10 lg:px-16">
         <div className="grid gap-12 py-16 md:grid-cols-12 md:gap-8">
           <div className="md:col-span-5">
             <Link href="/" className="flex items-center gap-3 text-bone">
@@ -75,16 +86,7 @@ export function SiteFooter() {
           </div>
         )}
 
-        <div
-          aria-hidden="true"
-          className="border-hairline overflow-hidden border-t pt-8 pb-10"
-        >
-          <span className="wordmark block text-[clamp(3.5rem,17vw,13rem)] leading-[0.82] text-bone/[0.12]">
-            {site.brand}
-          </span>
-        </div>
-
-        <div className="border-hairline flex flex-col gap-3 border-t py-8 md:flex-row md:items-center md:justify-between">
+        <div className="border-hairline flex flex-col gap-3 border-t py-10 md:flex-row md:items-center md:justify-between">
           <p className="label text-ash">
             © 2026 {site.brandLegal} · A fictional marque
           </p>
