@@ -136,6 +136,7 @@ Last verified build: **passing** (`npm run build`, Next.js 16.5.1, Turbopack)
 | 2026-12-15 | `feat/home-drive` | `feat: speak the chapters over the drive and sweep the paint with scroll` | ✅ verified — `origin/feat/home-drive` = `f884154` |
 | 2026-12-15 | `feat/home-drive` | `refactor: drop the standalone chapter section now the drive speaks them` | ✅ verified — `origin/feat/home-drive` = `92b3516` |
 | 2026-12-15 | `feat/home-drive` | `feat: hand the drive over to the specification, reveal copy through masks, drop the light stand` | ✅ verified — `origin/feat/home-drive` = `c93f554` |
+| 2026-12-15 | `feat/home-drive` | `fix: keep the whole car in shot while the specification is on screen` | ✅ verified — `origin/feat/home-drive` = `7e75c2b` |
 
 Branch strategy: `main` is the stable branch; each milestone ships on a
 `feat/*`, `test/*` or `chore/*` branch and merges once its checks pass.
