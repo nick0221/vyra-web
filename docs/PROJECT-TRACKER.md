@@ -24,12 +24,15 @@ Last verified build: **passing** (`npm run build`, Next.js 16.5.1, Turbopack)
 - [x] **M3 Scroll narrative:** Lenis smooth scroll synced to GSAP ScrollTrigger,
       a reusable `Reveal`, and a chapters section whose hairline draws itself as
       you read. No scroll-jacking; reduced motion drops Lenis and the line.
-- [x] **M2 3D foundation:** procedural VELA body and canopy lofted from a section
-      table, smooth clay finish, five brand paints, wheel/brake assembly,
-      progressive viewer with SVG fallback, WebGL probe and reduced-motion
-      handling. Later reshaped into a low GT and detailed with loft-traced
-      shutlines, bumper intakes, a splitter, diffuser fins, door mirrors and a
-      ten-spoke wheel.
+- [x] **M2 3D foundation:** the VELA 3D render, a progressive viewer with an SVG
+      fallback profile, WebGL probe and reduced-motion handling. Started as a
+      procedural loft, then replaced with a real car mesh (`public/sports_car.glb`)
+      loaded through GLTF, normalised to `VEHICLE` dimensions and re-clad in the
+      brand paints at runtime. Five paints, two wheel finishes.
+- [x] **M2b Real model:** the mesh's own materials are kept for carbon, chrome and
+      lens; only the painted shell, the wheels, the glazing and the lights are
+      retuned. A studio environment built from light boxes (no HDRI file, no
+      licensed asset) draws the flank highlights.
 - [x] **M4 Design exploration:** `/design` route with the model and six numbered
       markers projected from real world-space anchors in `src/lib/vehicle/hotspots.ts`.
       Markers are ordinary DOM buttons in an overlay the scene positions each
@@ -84,6 +87,7 @@ Last verified build: **passing** (`npm run build`, Next.js 16.5.1, Turbopack)
 | 2026-12-15 | `feat/site-pages` | `feat: showrooms, contact, legal, SEO and self-hosted analytics` | ✅ verified — `origin/feat/site-pages` = `2b23440` |
 | 2026-12-15 | `feat/vehicle-shape` | `feat: reshape VELA into a low GT — wedge bonnet, fastback cabin, splitter` | ✅ verified — `origin/feat/vehicle-shape` = `b926538` |
 | 2026-12-15 | `feat/vehicle-shape` | `feat: shutlines, door mirrors, bumper intakes, diffuser, denser wheels` | ✅ verified — `origin/feat/vehicle-shape` = `086ca91` |
+| 2026-12-15 | `feat/vehicle-model` | `feat: load a real car mesh with runtime paint, wheels and studio lighting` | pending push |
 
 Branch strategy: `main` is the stable branch; each milestone ships on a
 `feat/*`, `test/*` or `chore/*` branch and merges once its checks pass.
@@ -123,16 +127,18 @@ Legend: ✅ pass · ❌ fail · ⚪ not run yet
 
 ## KNOWN LIMITATIONS
 
-- The VELA on the hero is a **stylised, code-authored** model, not a licensed or
-  scanned asset. Its proportions now read as a real low GT and it carries panel
-  gaps, mirrors and bumper detail, but the shading is still a matte clay finish
-  and the one-piece canopy has no pillars. No `.glb` slot is wired; a real asset
-  would be the first thing to swap in.
-- Paint is limited to five brand colours, priced but not wired to a real finish
-  catalogue. Wheel finish is the only chassis option and changes only the trim
-  material. There is no interior geometry, so the interior choice is carried in
-  the specification and the price but is not shown on the model — stated on the
-  page rather than implied.
+- The VELA on the hero is a **third-party car mesh** (`public/sports_car.glb`,
+  a McLaren 600LT asset exported from Sketchfab). It is used here as a stand-in
+  for the fictional VELA and is **not cleared for commercial use** — its licence
+  must be confirmed, or the mesh replaced with an owned/commissioned one, before
+  anything ships. The asset carries no textures: its materials are flat colour
+  factors, so the render is high-end studio CG, not photoreal. The GHOST-branded
+  badges on the mesh belong to the original car, not to VYRA.
+- Paint is limited to five brand colours, applied to the mesh's shell material at
+  runtime; nothing is wired to a real finish catalogue. Wheel finish is the only
+  chassis option and changes only the wheel material. The mesh has a fixed red
+  interior, so the interior choice is carried in the specification and the price
+  but is not shown on the model — stated on the page rather than implied.
 - Prices are invented pre-production figures for a fictional car. Nothing is
   orderable, reservable or payable yet.
 - **No database.** Bookings are written to `.data/bookings.json` by

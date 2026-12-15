@@ -60,7 +60,7 @@ export const hotspots: Hotspot[] = [
     index: "05",
     title: "Wheel and brake",
     kicker: "Chassis",
-    body: "Seven spokes, a machined barrel, and a copper caliper visible through the gap. The arch lip is cut to the tyre with an even margin all round rather than a token flare.",
+    body: "A forged multi-spoke wheel over a carbon-ceramic disc, with the caliper visible through the gaps. The arch is cut to the tyre with an even margin all round rather than a token flare.",
     anchor: [shoulderX * 0.95, wheelRadius, -axle],
   },
   {
