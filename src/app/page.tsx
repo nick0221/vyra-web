@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 
 import { Reveal } from "@/components/motion/reveal";
 import { ChapterNarrative } from "@/components/site/chapter-narrative";
 import { VehicleViewer } from "@/components/three/vehicle-viewer";
+import { buttonStyles } from "@/components/ui/button";
 import { site } from "@/lib/site";
 
 export const metadata: Metadata = {
@@ -55,6 +57,15 @@ export default function HomePage() {
                 single-piece body, a hand-finished cabin, and no surface that exists
                 only to be noticed.
               </p>
+
+              <div className="mt-8 flex flex-wrap gap-4">
+                <Link href="/configure" className={buttonStyles("primary")}>
+                  Build your VELA
+                </Link>
+                <Link href="/book" className={buttonStyles("quiet")}>
+                  Book a viewing
+                </Link>
+              </div>
             </div>
           </div>
 

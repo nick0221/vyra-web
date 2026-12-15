@@ -40,17 +40,22 @@ Last verified build: **passing** (`npm run build`, Next.js 16.5.1, Turbopack)
       groups; an unknown or tampered parameter falls back to that group's default.
       Paint and wheel choices drive the model, so the option is visible, not just
       priced. Second navigation entry.
+- [x] **M6 Booking flow (demo store):** `/book` with Zod-validated fields, a
+      Server Action, and a frozen `Configuration` snapshot priced on the server at
+      submission time. Bookings are written to `.data/bookings.json` behind
+      `src/lib/booking.ts` — **no database**. `/admin?token=…` lists them, gated by
+      `ADMIN_TOKEN`. Confirmation email is rendered and logged, not sent. The
+      header CTA and hero now point at `/book`.
 - [x] Documentation: README, environment template, this tracker
 
 ## IN PROGRESS
 
-- [ ] M5 configurator on `feat/configurator` — built, pending review
+- [ ] M6 booking flow on `feat/booking` — built, pending review
 
 ## UPCOMING
 
-- [ ] M6 Booking flow: data layer, validation, email, admin inbox
 - [ ] M7 Showrooms, contact, legal, SEO, analytics
-- [ ] M8 Hardening: a11y, performance budgets, security, E2E tests
+- [ ] M8 Hardening: auth, a11y, performance budgets, security, E2E tests
 - [ ] M9 Polish, deployment, handover
 
 ---
@@ -67,6 +72,7 @@ Last verified build: **passing** (`npm run build`, Next.js 16.5.1, Turbopack)
 | 2026-12-15 | `feat/scroll-narrative` | `feat: smooth scroll and chapter narrative` | ✅ verified — `origin/feat/scroll-narrative` = `000b41c` |
 | 2026-12-15 | `feat/design-exploration` | `feat: design explorer with geometry-anchored markers` | ✅ verified — `origin/feat/design-exploration` = `b7344a8` |
 | 2026-12-15 | `feat/configurator` | `feat: server-priced configurator with URL state` | ✅ verified — `origin/feat/configurator` = `2813ff0` |
+| 2026-12-15 | `feat/booking` | `feat: booking flow with server-frozen configuration` | pending push |
 
 Branch strategy: `main` is the stable branch; each milestone ships on a
 `feat/*`, `test/*` or `chore/*` branch and merges once its checks pass.
@@ -77,18 +83,22 @@ Branch strategy: `main` is the stable branch; each milestone ships on a
 
 | Check | Result | Notes |
 | --- | --- | --- |
-| Production build | ✅ pass | 3 static routes + `/configure` partial-prerender, TypeScript clean |
+| Production build | ✅ pass | 4 static/partial routes + `/admin` dynamic, TypeScript clean |
 | TypeScript | ✅ pass | `tsc --noEmit` and `next build` both clean |
 | Lint | ✅ pass | `npm run lint`, zero errors/warnings |
-| Unit tests | ⚪ none yet | Vitest added at M6 |
-| E2E tests | ⚪ none yet | Playwright added at M6 |
+| Unit tests | ⚪ none yet | Vitest added at M8 |
+| E2E tests | ⚪ none yet | Playwright added at M8 |
 | Lighthouse | ⚪ not measured | Baseline at M8 |
 | Responsive check | ⚪ manual | Verified at ~320 px; wide-screen sweep still due |
-| Browser console | ✅ pass | Zero errors on `/`, `/design` and `/configure` in dev, after 3D mount |
+| Browser console | ✅ pass | Zero errors on `/`, `/design`, `/configure`, `/book`, `/admin` after 3D mount |
 | 3D fallbacks | ✅ pass | SVG profile painted first; canvas crossfades over it |
 | Hotspot projection | ✅ pass | All six markers project and hide correctly when behind the camera |
 | Server-side pricing | ✅ pass | Selection changed → server recomputed `£192,400` = `184,000 + 2,400 + 3,200 + 2,800` |
 | URL tamper handling | ✅ pass | `?paint=__proto__` fell back to `aerolite`, total kept consistent |
+| Booking validation | ✅ pass | Bad name/email/date returned field errors + `role="alert"`; nothing stored |
+| Booking persistence | ✅ pass | Valid submit wrote one record with server-frozen config and total |
+| Booking confirmation | ✅ pass | Reference `VELA-…` shown; email body rendered into the server log |
+| Admin gate | ✅ pass | `/admin?token=…` lists; wrong or missing token → 404 |
 
 Legend: ✅ pass · ❌ fail · ⚪ not run yet
 
@@ -99,21 +109,28 @@ Legend: ✅ pass · ❌ fail · ⚪ not run yet
 - The VELA on the hero is a **stylised, code-authored** model, not a licensed or
   scanned asset. It reads sculptural rather than photoreal by design. No `.glb`
   slot is wired; a real asset would be the first thing to swap in.
-- Paint is limited to four brand colours, priced but not wired to a real finish
+- Paint is limited to five brand colours, priced but not wired to a real finish
   catalogue. Wheel finish is the only chassis option and changes only the trim
   material. There is no interior geometry, so the interior choice is carried in
   the specification and the price but is not shown on the model — stated on the
   page rather than implied.
 - Prices are invented pre-production figures for a fictional car. Nothing is
   orderable, reservable or payable yet.
-- The specification is not persisted anywhere. It lives only in the URL; reload
-  or share keeps it, closing the tab loses it. Persistence lands with M6.
-- Navigation holds two entries (`/design`, `/configure`). The rule in
-  `src/lib/site.ts` forbids linking to routes that do not exist, so links unlock
-  as milestones land.
+- **No database.** Bookings are written to `.data/bookings.json` by
+  `src/lib/booking.ts`. That is a single-process file store: it is fine for a
+  demo and for local review, it is not safe across multiple server instances, and
+  it will not survive a redeploy to a read-only filesystem. Replacing the three
+  store functions with Prisma models is the only change needed.
+- **No email is sent.** The confirmation is rendered by `emailPreview()` and
+  written to the server log. Resend needs an API key and a verified domain.
+- **`/admin` is gated by a token, not a login.** `ADMIN_TOKEN` keeps a demo link
+  from being public; it is not an admin surface. Auth.js replaces it at M8.
+- The submitted specification is not persisted from the configurator — only the
+  booking freezes a copy of it. Closing the tab loses an unsubmitted build.
+- Navigation holds two entries (`/design`, `/configure`) plus the `/book` CTA. The
+  rule in `src/lib/site.ts` forbids linking to routes that do not exist.
 - The design explorer's hotspot copy is editorial, not sourced from a design
   programme. No measurements are published anywhere on the site.
 - Performance figures on the home page are invented pre-production numbers for a
   fictional car and are labelled as such in the footer.
-- No database, email, admin surface or booking flow yet.
 - No deployed URL; version history lives on `github.com/nick0221/vyra-web`.

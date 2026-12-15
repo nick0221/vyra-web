@@ -102,8 +102,49 @@ export function Textarea({
   );
 }
 
-/** Fieldset-style group for controls that are not single text inputs. */
-export function FieldGroup({
+export function Select({
+  label,
+  hint,
+  error,
+  id,
+  className,
+  children,
+  ...props
+}: ComponentProps<"select"> & FieldMeta) {
+  const auto = useId();
+  const fieldId = id ?? auto;
+  const hintId = hint ? `${fieldId}-hint` : undefined;
+  const errorId = error ? `${fieldId}-error` : undefined;
+
+  return (
+    <div className="flex flex-col gap-2">
+      <label htmlFor={fieldId} className="label text-ash">
+        {label}
+      </label>
+      <select
+        id={fieldId}
+        aria-invalid={error ? true : undefined}
+        aria-describedby={describedBy(hintId, errorId)}
+        className={cn(control, "cursor-pointer", error && "border-copper-bright", className)}
+        {...props}
+      >
+        {children}
+      </select>
+      {hint && (
+        <p id={hintId} className="text-sm text-ash">
+          {hint}
+        </p>
+      )}
+      {error && (
+        <p id={errorId} className="text-sm text-copper-bright">
+          {error}
+        </p>
+      )}
+    </div>
+  );
+}
+
+/** Fieldset-style group for controls that are not single text inputs. */export function FieldGroup({
   legend,
   hint,
   children,

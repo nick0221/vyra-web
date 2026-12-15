@@ -37,6 +37,9 @@ yarn-error.log*
 # vercel
 .vercel
 
+# demo booking store (JSON file, not a database)
+/.data/
+
 # typescript
 *.tsbuildinfo
 next-env.d.ts

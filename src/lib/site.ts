@@ -32,8 +32,12 @@ export const navigation: NavItem[] = [
   { href: "/configure", label: "Build", index: "02" },
 ];
 
-/** Set once /book exists. Null keeps the header free of a dead CTA. */
-export const primaryCta: NavItem | null = null;
+/** The single conversion path. Now that /book exists, the header can carry it. */
+export const primaryCta: NavItem | null = {
+  href: "/book",
+  label: "Book a viewing",
+  index: "03",
+};
 
 /**
  * Long-form chapters for the home scroll narrative. Qualitative on purpose —
