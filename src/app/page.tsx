@@ -3,7 +3,6 @@ import type { Metadata } from "next";
 import { Reveal } from "@/components/motion/reveal";
 import { HeroCopy } from "@/components/site/hero-copy";
 import { ScrollStage } from "@/components/site/scroll-stage";
-import { VehicleDetails } from "@/components/site/vehicle-details";
 import { site } from "@/lib/site";
 
 export const metadata: Metadata = {
@@ -75,8 +74,6 @@ export default function HomePage() {
       </section>
 
       <ScrollStage />
-
-      <VehicleDetails />
 
       <section
         aria-labelledby="principles-heading"

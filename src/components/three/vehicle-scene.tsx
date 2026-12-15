@@ -6,6 +6,7 @@ import { Suspense, useMemo, useRef, type RefObject } from "react";
 import * as THREE from "three";
 
 import { VehicleModel } from "@/components/three/vehicle-model";
+import { DRIVE_SPEC_AT } from "@/lib/vehicle/drive";
 
 type Paint = { colour: string; metalness: number; roughness: number };
 
@@ -13,13 +14,16 @@ type Vec3 = readonly [number, number, number];
 
 /**
  * Camera keyframes for the home-page drive. Progress 0→1 sweeps round the car
- * from a front three-quarter, down the flank, to a high rear view. Positions are
- * metres in the same space the model is normalised into.
+ * from a front three-quarter, down the flank, past a high rear view, and on
+ * around to the far rear corner — so the car is still turning when the
+ * specification takes over. Positions are metres in the same space the model is
+ * normalised into.
  */
 const DRIVE_KEYS: { t: number; pos: Vec3; look: Vec3 }[] = [
   { t: 0.0, pos: [5.0, 1.4, -7.4], look: [0, 0.42, 0] },
-  { t: 0.5, pos: [9.2, 1.2, -0.2], look: [0, 0.4, 0] },
-  { t: 1.0, pos: [5.0, 1.9, 6.8], look: [0, 0.46, 0] },
+  { t: 0.36, pos: [9.2, 1.2, -0.2], look: [0, 0.4, 0] },
+  { t: 0.7, pos: [5.2, 1.8, 6.6], look: [0, 0.46, 0] },
+  { t: 1.0, pos: [-4.4, 1.75, 6.2], look: [0, 0.46, 0] },
 ];
 
 const smoothstep = (x: number) => x * x * (3 - 2 * x);
@@ -103,14 +107,19 @@ function CameraDrive({ progress }: { progress: { current: number } }) {
     camera.position.lerp(pos, 0.12);
     focus.lerp(look, 0.12);
 
-    // Aim slightly to one side of the car so it sits off centre and the chapter
-    // column stays clear. Derived from the current view direction, not from the
-    // camera orientation, so the offset cannot feed back into itself.
+    // Aim slightly to one side of the car so it sits off centre and the copy
+    // keeps a clear column. Derived from the current view direction, not from
+    // the camera orientation, so the offset cannot feed back into itself. The
+    // side flips as the drive hands over from the chapters to the specification.
     forward.copy(focus).sub(camera.position).normalize();
     right.crossVectors(forward, WORLD_UP).normalize();
     const shift =
       FRAMING_SHIFT * smoothstep(THREE.MathUtils.clamp(t / FRAMING_RAMP, 0, 1));
-    aim.copy(focus).addScaledVector(right, -shift);
+    const handover = smoothstep(
+      THREE.MathUtils.clamp((t - DRIVE_SPEC_AT) / FRAMING_HANDOVER, 0, 1),
+    );
+    const magnitude = shift * (1 + SPEC_FRAMING_GROWTH * handover);
+    aim.copy(focus).addScaledVector(right, magnitude * (-1 + 2 * handover));
 
     camera.lookAt(aim);
     if (controls?.target) controls.target.copy(aim);
@@ -139,11 +148,11 @@ export const WHEEL_FINISHES: Record<string, { trim: string; roughness: number }>
 /**
  * The paints the home drive walks the shell through, front to rear. The model
  * lerps between neighbours, so the finish changes continuously rather than
- * jumping at a chapter break. Order is the only thing to change to retune it.
- * Deliberately ends on copper: the darkest finishes read as a void against the
- * dark deck, so the closing frame wants a warm one.
+ * jumping at a beat break — and it is still changing while the specification
+ * cards come in. Deliberately avoids the darkest finishes: they read as a void
+ * against the dark deck, and the car has to stay readable in front of the copy.
  */
-const PAINT_DRIVE = [PAINTS.aerolite, PAINTS.sand, PAINTS.copper];
+const PAINT_DRIVE = [PAINTS.aerolite, PAINTS.sand, PAINTS.copper, PAINTS.sand];
 
 /**
  * How far the aim is pushed off the car, in metres, once the opening copy has
@@ -154,6 +163,20 @@ const FRAMING_SHIFT = 1.4;
 
 /** Progress at which the framing shift has fully taken effect. */
 const FRAMING_RAMP = 0.22;
+
+/**
+ * Progress band over which the car crosses to the other side of the frame as the
+ * chapters hand over to the specification. Starts at the handover, so the car
+ * only moves once the chapter column has gone.
+ */
+const FRAMING_HANDOVER = 0.1;
+
+/**
+ * How much further the car is pushed aside once the specification takes over.
+ * The rear three-quarter camera sits closer than the profile one, so the same
+ * offset that clears the chapter column is not enough to clear the spec column.
+ */
+const SPEC_FRAMING_GROWTH = 1.0;
 
 /**
  * Projects world-space anchors into screen pixels and writes the result straight
@@ -200,76 +223,6 @@ const PLATFORM_RADIUS = 2.7;
 const PLATFORM_DEPTH = 0.16;
 
 /**
- * A show light: a slim mast standing on the turntable with a lamp head aimed at
- * the car. The head carries a real spot light, so it genuinely pools light on the
- * body and the deck, plus an emissive lens so the fixture reads as switched on.
- */
-function PlatformLight() {
-  const mast = 1.35;
-  const x = -1.5;
-  const z = 2.1;
-
-  const target = useMemo(() => new THREE.Object3D(), []);
-  const aim = useMemo(
-    () =>
-      new THREE.Quaternion().setFromUnitVectors(
-        new THREE.Vector3(0, 0, -1),
-        new THREE.Vector3(0, 0.55, 0)
-          .sub(new THREE.Vector3(x, mast, z))
-          .normalize(),
-      ),
-    [x, z],
-  );
-
-  return (
-    <group>
-      <mesh position={[x, 0.025, z]}>
-        <cylinderGeometry args={[0.19, 0.23, 0.05, 24]} />
-        <meshStandardMaterial color="#2a2724" roughness={0.55} metalness={0.55} />
-      </mesh>
-
-      <mesh position={[x, 0.052, z]} rotation-x={-Math.PI / 2}>
-        <ringGeometry args={[0.155, 0.19, 32]} />
-        <meshBasicMaterial color="#c2612f" transparent opacity={0.7} side={THREE.DoubleSide} />
-      </mesh>
-
-      <mesh position={[x, mast / 2, z]}>
-        <cylinderGeometry args={[0.05, 0.062, mast, 16]} />
-        <meshStandardMaterial color="#7d766c" roughness={0.35} metalness={0.7} />
-      </mesh>
-
-      <mesh position={[x, mast - 0.12, z]}>
-        <boxGeometry args={[0.085, 0.24, 0.085]} />
-        <meshStandardMaterial color="#4a453f" roughness={0.4} metalness={0.65} />
-      </mesh>
-
-      <group position={[x, mast, z]} quaternion={aim}>
-        <mesh>
-          <boxGeometry args={[0.26, 0.19, 0.23]} />
-          <meshStandardMaterial color="#2a2724" roughness={0.38} metalness={0.75} />
-        </mesh>
-        <mesh position={[0, 0, -0.117]}>
-          <circleGeometry args={[0.07, 24]} />
-          <meshBasicMaterial color="#ffe9c8" toneMapped={false} />
-        </mesh>
-      </group>
-
-      <primitive object={target} position={[0, 0.55, 0]} />
-      <spotLight
-        position={[x, mast, z]}
-        target={target}
-        angle={0.42}
-        penumbra={0.8}
-        intensity={48}
-        distance={14}
-        decay={1.7}
-        color="#fff0d6"
-      />
-    </group>
-  );
-}
-
-/**
  * The turntable the car stands on: a solid slab plus a hairline rim, so the car
  * has a surface to sit on rather than floating in the void. Its top face sits at
  * y = 0 so the wheels still read as touching the deck, and it is sized just
@@ -292,8 +245,6 @@ function VehiclePlatform() {
         <ringGeometry args={[PLATFORM_RADIUS - 0.05, PLATFORM_RADIUS, 96]} />
         <meshBasicMaterial color="#c2612f" transparent opacity={0.55} />
       </mesh>
-
-      <PlatformLight />
     </group>
   );
 }

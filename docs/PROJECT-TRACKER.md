@@ -43,15 +43,21 @@ Last verified build: **passing** (`npm run build`, Next.js 16.5.1, Turbopack)
       body and the deck both take a warm pool of light. The fixture is a real prop:
       from the front camera it stands behind the car and only the head clears the
       roof, while the profile and rear views show the whole stand.
-- [x] **M3e Chapters over the drive:** the three narrative chapters moved from a
-      static block under the drive into the pinned stage, so one scroll gesture
-      turns the car, changes its paint and advances the words. Chapters occupy a
-      left column over a soft left-to-right scrim (kept subtle so the car still
-      reads through it) and the camera aim is pushed off the car so it sits to the
-      right, clear of the column. The shell sweeps continuously between three
-      catalogue paints (`aerolite` → `sand` → `copper`) by sampling progress in
-      `useFrame`; no per-frame React render. The sweep ends on copper because the
-      darkest finishes read as a void against the dark deck.
+- [x] **M3e Story over the drive:** the narrative moved from a static block under
+      the drive into the pinned stage, so one scroll gesture turns the car,
+      changes its paint and advances the words. The beats are the whole pitch:
+      three design chapters on the left, then the three specification cards on the
+      right. The camera aim is pushed off the car — right for the chapters, left
+      for the specification, flipping at `DRIVE_SPEC_AT` — so the car and the copy
+      never share a column, and the car keeps orbiting (a fourth keyframe swings
+      past the rear corner) while the specification comes in. Scrims follow the
+      copy, plus a bottom vignette so the pinned figures stay legible when the car
+      passes under them. Copy arrives as a masked line rise with a staggered
+      blur-to-sharp lift (`.beat` in `globals.css`), not a flat fade. The shell
+      sweeps continuously between `aerolite`, `sand` and `copper` by sampling
+      progress in `useFrame`; no per-frame React render.
+- [x] **M3f Deck only:** the show-light mast was removed from the turntable at the
+      client's request; the car now stands on the lit slab and copper rim alone.
 - [x] **M2 3D foundation:** the VELA 3D render, a progressive viewer with an SVG
       fallback profile, WebGL probe and reduced-motion handling. Started as a
       procedural loft, then replaced with a real car mesh (`public/sports_car.glb`)

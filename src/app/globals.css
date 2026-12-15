@@ -89,4 +89,58 @@
     font-variant-numeric: tabular-nums;
     font-feature-settings: "tnum" 1;
   }
+
+  /* -------------------------------------------------------------------------
+     Beat reveal — the motion the drive's copy arrives with.
+
+     The `.beat` wrapper owns presence. Inside it, each line rises out of its
+     own mask and the supporting copy lifts and sharpens out of a blur, so a beat
+     assembles rather than cross-fading. Order within a beat is set per element
+     with `--beat-delay`.
+
+     Scoped under `.beat` on purpose: the same components render in the
+     reduced-motion fallback with no wrapper, and must read as plain text there.
+     ------------------------------------------------------------------------- */
+  .beat {
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 520ms ease;
+  }
+
+  .beat[data-active="true"] {
+    opacity: 1;
+  }
+
+  .beat .beat-line {
+    display: block;
+    overflow: hidden;
+  }
+
+  .beat .beat-line > * {
+    display: block;
+    transform: translate3d(0, 110%, 0);
+    transition: transform 1000ms cubic-bezier(0.16, 1, 0.3, 1);
+    transition-delay: var(--beat-delay, 0ms);
+  }
+
+  .beat[data-active="true"] .beat-line > * {
+    transform: translate3d(0, 0, 0);
+  }
+
+  .beat .beat-lift {
+    opacity: 0;
+    transform: translate3d(0, 18px, 0);
+    filter: blur(5px);
+    transition:
+      opacity 800ms ease,
+      transform 900ms cubic-bezier(0.16, 1, 0.3, 1),
+      filter 900ms ease;
+    transition-delay: var(--beat-delay, 0ms);
+  }
+
+  .beat[data-active="true"] .beat-lift {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+    filter: blur(0);
+  }
 }
