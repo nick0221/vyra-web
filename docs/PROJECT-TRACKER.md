@@ -176,6 +176,9 @@ Last verified build: **passing** (`npm run build`, Next.js 16.5.1, Turbopack)
 | 2026-12-15 | `feat/home-drive` | `feat: show a styled loading state while the 3D scene loads instead of the profile drawing` | ✅ verified — `origin/feat/home-drive` = `934e07d` |
 | 2026-12-15 | `feat/home-drive` | `feat: assemble the page on load with a staggered css intro` | ✅ verified — `origin/feat/home-drive` = `d40804e` |
 | 2026-12-16 | `feat/home-drive` | `feat: brand mark, signed footer, real mobile nav, AA contrast, branded 404` | ✅ verified — `origin/feat/home-drive` = `dd45681` |
+| 2026-12-16 | `feat/home-drive` | `feat: show the brand mark alone in the compressed chip and the name alone when it opens` | ✅ verified — `origin/feat/home-drive` = `366de0c` |
+| 2026-12-16 | `feat/home-drive` | `feat: enlarge the chip mark and let the compressed nav hug it` | ✅ verified — `origin/feat/home-drive` = `f11addb` |
+| 2026-12-16 | `feat/home-drive` | `feat: stand the footer on a faded ghost of the wordmark` | ✅ verified — `origin/feat/home-drive` = `fbab0e7` |
 
 Branch strategy: `main` is the stable branch; each milestone ships on a
 `feat/*`, `test/*` or `chore/*` branch and merges once its checks pass.
