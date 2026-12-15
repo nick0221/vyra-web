@@ -19,6 +19,10 @@ import { useEffect, useRef, type ReactNode } from "react";
  * way back. Use it where the movement should feel like a consequence of reading
  * rather than an entrance — a list of principles, say, so the last one only
  * arrives once the first has been read.
+ *
+ * `start` moves the trigger line. The default suits content with page left below
+ * it; blocks at the very foot — the footer — need a lower one, because a scrubbed
+ * or late trigger there can never complete: there is no scroll left to finish it.
  */
 export function Reveal({
   children,
@@ -28,6 +32,7 @@ export function Reveal({
   stagger = 0,
   selector,
   scrub = false,
+  start = "top 88%",
 }: {
   children: ReactNode;
   className?: string;
@@ -36,6 +41,7 @@ export function Reveal({
   stagger?: number;
   selector?: string;
   scrub?: boolean;
+  start?: string;
 }) {
   const ref = useRef<HTMLDivElement>(null);
 
@@ -64,13 +70,13 @@ export function Reveal({
         // Scrubbed runs get a fixed scroll distance rather than a once-only
         // trigger, so a short block still takes a sensible amount of reading.
         scrollTrigger: scrub
-          ? { trigger: element, start: "top 88%", end: "+=85%", scrub: 0.4 }
-          : { trigger: element, start: "top 88%", once: true },
+          ? { trigger: element, start, end: "+=85%", scrub: 0.4 }
+          : { trigger: element, start, once: true },
       });
     }, element);
 
     return () => context.revert();
-  }, [delay, y, stagger, selector, scrub]);
+  }, [delay, y, stagger, selector, scrub, start]);
 
   return (
     <div ref={ref} className={className}>
