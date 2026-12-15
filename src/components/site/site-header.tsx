@@ -111,12 +111,32 @@ export function SiteHeader() {
             href="/"
             aria-label={`${site.brand} — home`}
             className={cn(
-              "flex items-center gap-2.5 text-bone",
-              scrolled && "md:absolute md:top-1/2 md:left-1/2 md:-translate-x-1/2 md:-translate-y-1/2",
+              "flex items-center text-bone transition-[gap] duration-500 ease-out",
+              scrolled
+                ? "md:absolute md:top-1/2 md:left-1/2 md:-translate-x-1/2 md:-translate-y-1/2 md:gap-0 md:group-hover/bar:gap-2.5 md:group-focus-within/bar:gap-2.5"
+                : "gap-2.5",
             )}
           >
-            <BrandMark className="h-[17px] w-[17px] shrink-0" />
-            <span className="wordmark text-[15px] leading-none">{site.brand}</span>
+            {/* Collapsed shows the mark alone; opening the bar gives the name back
+                and puts the mark away, so the chip never carries both. */}
+            <BrandMark
+              className={cn(
+                "h-[17px] w-[17px] shrink-0 overflow-hidden transition-[max-width,opacity] duration-500 ease-out",
+                scrolled
+                  ? "max-w-0 opacity-0 md:max-w-[17px] md:opacity-100 md:group-hover/bar:max-w-0 md:group-hover/bar:opacity-0 md:group-focus-within/bar:max-w-0 md:group-focus-within/bar:opacity-0"
+                  : "max-w-0 opacity-0",
+              )}
+            />
+            <span
+              className={cn(
+                "wordmark overflow-hidden text-[15px] leading-none whitespace-nowrap transition-[max-width,opacity] duration-500 ease-out",
+                scrolled
+                  ? "md:max-w-0 md:opacity-0 md:group-hover/bar:max-w-[8rem] md:group-hover/bar:opacity-100 md:group-focus-within/bar:max-w-[8rem] md:group-focus-within/bar:opacity-100"
+                  : "max-w-[8rem] opacity-100",
+              )}
+            >
+              {site.brand}
+            </span>
           </Link>
 
           <div
