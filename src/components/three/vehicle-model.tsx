@@ -63,15 +63,24 @@ function tuneMaterial(source: THREE.Material, paint: Paint, finish: Finish): THR
   if (TRIM_MATERIALS.includes(key)) {
     const trim = new THREE.MeshPhysicalMaterial({
       name: source.name,
-      color: "#131313",
-      metalness: 0.35,
-      roughness: 0.45,
-      clearcoat: 0.6,
-      clearcoatRoughness: 0.2,
+      color: "#a9a49b",
+      metalness: 0.2,
+      roughness: 0.55,
+      clearcoat: 0.5,
+      clearcoatRoughness: 0.25,
       envMapIntensity: 1.0,
     });
     source.dispose();
     return trim;
+  }
+
+  // The mesh uses its "interior colour" material for a few accent panels as well
+  // as the seats; grey keeps the car monochrome instead of spotting it with red.
+  if (key.includes("interiorcolor")) {
+    const accent = source.clone() as THREE.MeshStandardMaterial;
+    accent.color.set("#8f8a82");
+    accent.envMapIntensity = 1.0;
+    return accent;
   }
 
   if (key.includes("window") || key.includes("glass")) {
@@ -105,8 +114,11 @@ function tuneMaterial(source: THREE.Material, paint: Paint, finish: Finish): THR
     material.emissive = new THREE.Color("#fff3df");
     material.emissiveIntensity = 1.2;
   } else if (key.includes("taillight") || key.includes("chmsl")) {
-    material.emissive = new THREE.Color("#ff2f12");
-    material.emissiveIntensity = 1.0;
+    material.color.set("#8a8580");
+    material.emissive = new THREE.Color("#000000");
+    material.emissiveIntensity = 0;
+    material.roughness = 0.4;
+    material.metalness = 0.3;
   }
 
   return material;

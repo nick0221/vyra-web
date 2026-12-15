@@ -88,6 +88,7 @@ Last verified build: **passing** (`npm run build`, Next.js 16.5.1, Turbopack)
 | 2026-12-15 | `feat/vehicle-shape` | `feat: reshape VELA into a low GT — wedge bonnet, fastback cabin, splitter` | ✅ verified — `origin/feat/vehicle-shape` = `b926538` |
 | 2026-12-15 | `feat/vehicle-shape` | `feat: shutlines, door mirrors, bumper intakes, diffuser, denser wheels` | ✅ verified — `origin/feat/vehicle-shape` = `086ca91` |
 | 2026-12-15 | `feat/vehicle-model` | `feat: load a real car mesh with runtime paint, wheels and studio lighting` | ✅ verified — `origin/feat/vehicle-model` = `81c9cee` |
+| 2026-12-15 | `feat/vehicle-model` | `feat: monochrome trim — grey cladding, tail panel and interior accent` | pending push |
 
 Branch strategy: `main` is the stable branch; each milestone ships on a
 `feat/*`, `test/*` or `chore/*` branch and merges once its checks pass.
@@ -136,9 +137,14 @@ Legend: ✅ pass · ❌ fail · ⚪ not run yet
   badges on the mesh belong to the original car, not to VYRA.
 - Paint is limited to five brand colours, applied to the mesh's shell material at
   runtime; nothing is wired to a real finish catalogue. Wheel finish is the only
-  chassis option and changes only the wheel material. The mesh has a fixed red
-  interior, so the interior choice is carried in the specification and the price
-  but is not shown on the model — stated on the page rather than implied.
+  chassis option and changes only the wheel material. The mesh has one fixed
+  interior (grey), so the interior choice is carried in the specification and the
+  price but is not shown on the model — stated on the page rather than implied.
+- The car is rendered **monochrome**: the lower cladding, tail panel and interior
+  accent are all mapped to greys so the body reads as one light car. The mesh's
+  original black aero pack and red lamp lens are overridden in
+  `src/components/three/vehicle-model.tsx` (`TRIM_MATERIALS`, the taillight and
+  `interiorcolor` branches) — change the hex values there to retune the trim.
 - Prices are invented pre-production figures for a fictional car. Nothing is
   orderable, reservable or payable yet.
 - **No database.** Bookings are written to `.data/bookings.json` by
