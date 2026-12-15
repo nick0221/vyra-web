@@ -175,6 +175,7 @@ Last verified build: **passing** (`npm run build`, Next.js 16.5.1, Turbopack)
 | 2026-12-15 | `feat/home-drive` | `feat: sweep every catalogue paint, slim the specification panel, compress the nav to a brand chip` | ✅ verified — `origin/feat/home-drive` = `78c1c8a` |
 | 2026-12-15 | `feat/home-drive` | `feat: show a styled loading state while the 3D scene loads instead of the profile drawing` | ✅ verified — `origin/feat/home-drive` = `934e07d` |
 | 2026-12-15 | `feat/home-drive` | `feat: assemble the page on load with a staggered css intro` | ✅ verified — `origin/feat/home-drive` = `d40804e` |
+| 2026-12-16 | `feat/home-drive` | `feat: brand mark, signed footer, real mobile nav, AA contrast, branded 404` | ✅ verified — `origin/feat/home-drive` = `dd45681` |
 
 Branch strategy: `main` is the stable branch; each milestone ships on a
 `feat/*`, `test/*` or `chore/*` branch and merges once its checks pass.
