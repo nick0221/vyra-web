@@ -21,6 +21,13 @@ Last verified build: **passing** (`npm run build`, Next.js 16.5.1, Turbopack)
       for links) and self-labelling `Input` / `Textarea` / `FieldGroup` at
       `src/components/ui/`. Dialog is deferred to the native `<dialog>` element
       until a flow actually needs one.
+- [x] **M1b Page intro:** the header, the hero's details and the stage assemble on
+      the first paint, top-down, on a `--intro-delay` stagger. CSS-only on purpose —
+      a JavaScript entrance has to paint the page, hide it and replay, which reads
+      as a flicker; applying the keyframes in the stylesheet means the first frame
+      is already the hidden one, so nothing flashes. Below the fold the page still
+      hands over to `Reveal`, which now takes a `stagger` so the design-intent list
+      arrives a row at a time.
 - [x] **M3 Scroll narrative:** Lenis smooth scroll synced to GSAP ScrollTrigger,
       a reusable `Reveal`, and a chapters section whose hairline draws itself as
       you read. No scroll-jacking; reduced motion drops Lenis and the line.

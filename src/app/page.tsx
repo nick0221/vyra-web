@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import type { CSSProperties } from "react";
 
 import { Reveal } from "@/components/motion/reveal";
 import { HeroCopy } from "@/components/site/hero-copy";
@@ -9,6 +10,9 @@ export const metadata: Metadata = {
   title: `${site.brand} ${site.model}`,
   description: site.description,
 };
+
+/** Where each block sits in the page-load stagger. */
+const at = (ms: number) => ({ "--intro-delay": `${ms}ms` }) as CSSProperties;
 
 const principles = [
   {
@@ -50,7 +54,10 @@ export default function HomePage() {
 
       <section className="relative z-10 mx-auto w-full max-w-[1440px] px-6 pt-28 pb-16 md:px-10 lg:px-16 lg:pt-32">
         <HeroCopy>
-          <div className="border-hairline flex items-baseline justify-between gap-6 border-b pb-6">
+          <div
+            className="intro border-hairline flex items-baseline justify-between gap-6 border-b pb-6"
+            style={at(140)}
+          >
             <p className="label text-ash">
               {site.brand} · {site.model}
             </p>
@@ -60,11 +67,17 @@ export default function HomePage() {
           </div>
 
           <div className="mt-14 grid gap-10 lg:grid-cols-12 lg:items-end lg:gap-8">
-            <h1 className="max-w-[15ch] font-display text-display-lg leading-[0.92] tracking-[-0.025em] text-balance lg:col-span-7">
+            <h1
+              className="intro max-w-[15ch] font-display text-display-lg leading-[0.92] tracking-[-0.025em] text-balance lg:col-span-7"
+              style={at(240)}
+            >
               A grand tourer, made slowly.
             </h1>
 
-            <p className="max-w-[44ch] text-lg leading-relaxed text-ash lg:col-span-5">
+            <p
+              className="intro max-w-[44ch] text-lg leading-relaxed text-ash lg:col-span-5"
+              style={at(360)}
+            >
               VELA is a low-volume electric grand tourer built around restraint — a
               single-piece body, a hand-finished cabin, and no surface that exists
               only to be noticed.
@@ -73,14 +86,16 @@ export default function HomePage() {
         </HeroCopy>
       </section>
 
-      <ScrollStage />
+      <div className="intro-fade" style={at(180)}>
+        <ScrollStage />
+      </div>
 
       <section
         aria-labelledby="principles-heading"
         className="mx-auto w-full max-w-[1440px] px-6 py-24 md:px-10 lg:px-16"
       >
         <div className="grid gap-16 lg:grid-cols-12">
-          <div className="lg:col-span-4">
+          <Reveal className="lg:col-span-4">
             <p className="label text-ash">Design intent</p>
             <h2
               id="principles-heading"
@@ -92,9 +107,9 @@ export default function HomePage() {
               Three decisions define the car before any styling begins. Everything
               afterwards is a consequence of them.
             </p>
-          </div>
+          </Reveal>
 
-          <Reveal className="lg:col-span-7 lg:col-start-6">
+          <Reveal className="lg:col-span-7 lg:col-start-6" stagger={0.09}>
             <ol>
               {principles.map((principle) => (
                 <li key={principle.index} className="border-hairline border-t py-8 first:border-t-0 first:pt-0">

@@ -67,6 +67,9 @@
     *::before,
     *::after {
       animation-duration: 0.01ms !important;
+      /* Without this the intro would still hold its hidden first frame for the
+         whole stagger delay before snapping in. */
+      animation-delay: 0ms !important;
       animation-iteration-count: 1 !important;
       transition-duration: 0.01ms !important;
       scroll-behavior: auto !important;
@@ -191,6 +194,50 @@
       width: 100%;
       transform: none;
       opacity: 0.45;
+    }
+  }
+
+  /* -------------------------------------------------------------------------
+     Page intro.
+
+     Everything marked `.intro` assembles on the first paint, in the order its
+     `--intro-delay` says, so a page builds top-down instead of appearing all at
+     once. `.intro-fade` is the same beat without the movement, for blocks that
+     must not carry a transform of their own (the scroll track, which is pinned).
+
+     CSS-only on purpose: a JavaScript entrance has to paint the page, hide it and
+     replay, which reads as a flicker. Because the animation is applied in the
+     stylesheet with `both`, the first frame is already the hidden one, so there is
+     nothing to flash. Reduced motion resolves it to the finished state via the
+     global block in `@layer base`.
+     ------------------------------------------------------------------------- */
+  .intro {
+    animation: intro-rise 900ms cubic-bezier(0.16, 1, 0.3, 1) both;
+    animation-delay: var(--intro-delay, 0ms);
+  }
+
+  .intro-fade {
+    animation: intro-dissolve 1200ms ease both;
+    animation-delay: var(--intro-delay, 0ms);
+  }
+
+  @keyframes intro-rise {
+    from {
+      opacity: 0;
+      transform: translate3d(0, 22px, 0);
+    }
+    to {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+    }
+  }
+
+  @keyframes intro-dissolve {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
     }
   }
 }

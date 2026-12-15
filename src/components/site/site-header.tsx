@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
 
 import { cn } from "@/lib/cn";
 import { navigation, primaryCta, site } from "@/lib/site";
@@ -66,8 +66,9 @@ export function SiteHeader() {
       )}
     >
       <div
+        style={{ "--intro-delay": "80ms" } as CSSProperties}
         className={cn(
-          "group/bar relative flex w-full items-center justify-between overflow-hidden border transition-[max-width,padding,background-color,border-color] duration-500 ease-out",
+          "intro group/bar relative flex w-full items-center justify-between overflow-hidden border transition-[max-width,padding,background-color,border-color] duration-500 ease-out",
           scrolled
             ? "max-w-[11rem] border-hairline bg-basalt/90 px-4 py-3 backdrop-blur-md hover:max-w-[1440px] hover:px-6 hover:py-3 md:hover:px-10 lg:hover:px-16"
             : "max-w-[1440px] border-transparent bg-transparent px-6 py-4 md:px-10 lg:px-16",
