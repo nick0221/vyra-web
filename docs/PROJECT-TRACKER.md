@@ -58,6 +58,11 @@ Last verified build: **passing** (`npm run build`, Next.js 16.5.1, Turbopack)
       progress in `useFrame`; no per-frame React render.
 - [x] **M3f Deck only:** the show-light mast was removed from the turntable at the
       client's request; the car now stands on the lit slab and copper rim alone.
+- [x] **M3g Whole car in shot:** during the specification half of the drive the
+      framing offset is given back (`SPEC_FRAMING_DROP`), because the closer rear
+      three-quarter camera would otherwise crop the nose off the left edge. The
+      specification card laps the car's rear instead, dimmed by the right scrim, so
+      the car stays whole and the copy stays legible.
 - [x] **M2 3D foundation:** the VELA 3D render, a progressive viewer with an SVG
       fallback profile, WebGL probe and reduced-motion handling. Started as a
       procedural loft, then replaced with a real car mesh (`public/sports_car.glb`)

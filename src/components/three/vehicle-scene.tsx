@@ -118,7 +118,7 @@ function CameraDrive({ progress }: { progress: { current: number } }) {
     const handover = smoothstep(
       THREE.MathUtils.clamp((t - DRIVE_SPEC_AT) / FRAMING_HANDOVER, 0, 1),
     );
-    const magnitude = shift * (1 + SPEC_FRAMING_GROWTH * handover);
+    const magnitude = shift * (1 - SPEC_FRAMING_DROP * handover);
     aim.copy(focus).addScaledVector(right, magnitude * (-1 + 2 * handover));
 
     camera.lookAt(aim);
@@ -172,11 +172,14 @@ const FRAMING_RAMP = 0.22;
 const FRAMING_HANDOVER = 0.1;
 
 /**
- * How much further the car is pushed aside once the specification takes over.
- * The rear three-quarter camera sits closer than the profile one, so the same
- * offset that clears the chapter column is not enough to clear the spec column.
+ * How much of the framing shift is given back once the specification takes over.
+ *
+ * The rear three-quarter camera sits closer than the profile one, so keeping the
+ * chapter offset would push the nose off the left of the frame. Giving most of it
+ * back keeps the whole car in shot; the specification card then laps its rear,
+ * which the right-hand scrim dims behind the text.
  */
-const SPEC_FRAMING_GROWTH = 1.0;
+const SPEC_FRAMING_DROP = 0.8;
 
 /**
  * Projects world-space anchors into screen pixels and writes the result straight
