@@ -3,7 +3,7 @@ import Link from "next/link";
 
 import { Reveal } from "@/components/motion/reveal";
 import { ChapterNarrative } from "@/components/site/chapter-narrative";
-import { VehicleViewer } from "@/components/three/vehicle-viewer";
+import { ScrollStage } from "@/components/site/scroll-stage";
 import { buttonStyles } from "@/components/ui/button";
 import { site } from "@/lib/site";
 
@@ -57,9 +57,9 @@ export default function HomePage() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
       />
 
-      <section className="mx-auto w-full max-w-[1440px] px-6 pt-28 pb-16 md:px-10 lg:px-16 lg:pt-32">
-        <div className="grid items-end gap-10 lg:grid-cols-12 lg:gap-8">
-          <div className="lg:col-span-6 xl:col-span-5">
+      <section className="relative z-10 mx-auto w-full max-w-[1440px] px-6 pt-28 pb-12 md:px-10 lg:px-16 lg:pt-32">
+        <div className="grid gap-10 lg:grid-cols-12 lg:items-end">
+          <div className="lg:col-span-7">
             <p className="label text-ash">
               {site.brand} · {site.model} · Grand tourer
             </p>
@@ -67,8 +67,10 @@ export default function HomePage() {
             <h1 className="mt-8 max-w-[18ch] font-display text-display-lg leading-[0.92] tracking-[-0.025em] text-balance">
               A grand tourer, made slowly.
             </h1>
+          </div>
 
-            <div className="mt-10 border-t border-hairline pt-8">
+          <div className="lg:col-span-5">
+            <div className="border-t border-hairline pt-8">
               <p className="max-w-[46ch] text-lg leading-relaxed text-ash">
                 VELA is a low-volume electric grand tourer built around restraint — a
                 single-piece body, a hand-finished cabin, and no surface that exists
@@ -85,21 +87,10 @@ export default function HomePage() {
               </div>
             </div>
           </div>
-
-          <div className="lg:col-span-6 xl:col-span-7">
-            <div className="relative aspect-[4/3] w-full lg:aspect-[16/10]">
-              <VehicleViewer />
-              <p className="label pointer-events-none absolute inset-x-0 bottom-0 hidden text-center text-ash/60 md:block">
-                Drag to rotate
-              </p>
-            </div>
-          </div>
         </div>
-
-        <p className="label mt-10 border-t border-hairline pt-6 text-ash/70">
-          Pre-production figures
-        </p>
       </section>
+
+      <ScrollStage />
 
       <ChapterNarrative />
 
@@ -110,6 +101,7 @@ export default function HomePage() {
         <h2 id="figures-heading" className="sr-only">
           Vehicle figures
         </h2>
+        <p className="label mb-10 text-ash/70">Pre-production figures</p>
         <Reveal>
           <dl className="grid grid-cols-2 gap-x-8 gap-y-10 md:grid-cols-4">
             {figures.map((figure) => (

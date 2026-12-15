@@ -58,6 +58,7 @@ export function VehicleViewer({
   wheelFinish,
   markerAnchors,
   markerTargetRef,
+  driveProgress,
 }: {
   className?: string;
   /** Paint and wheel ids from `src/lib/catalog.ts`. */
@@ -66,6 +67,8 @@ export function VehicleViewer({
   /** World-space anchors projected onto the overlay by the scene each frame. */
   markerAnchors?: [number, number, number][];
   markerTargetRef?: RefObject<HTMLDivElement | null>;
+  /** Scroll progress (0→1) that drives the camera instead of OrbitControls. */
+  driveProgress?: { current: number };
 }) {
   const status = useSyncExternalStore<Status>(
     noopSubscribe,
@@ -83,7 +86,11 @@ export function VehicleViewer({
     <div
       className={cn("relative isolate h-full w-full", className)}
       role="img"
-      aria-label="VYRA VELA, a low-slung electric grand tourer shown in three-quarter view. Drag to rotate the model."
+      aria-label={
+        driveProgress
+          ? "VYRA VELA, a low-slung electric grand tourer. Scroll to move around the car."
+          : "VYRA VELA, a low-slung electric grand tourer shown in three-quarter view. Drag to rotate the model."
+      }
     >
       <VehicleSilhouette
         className={cn(
@@ -107,6 +114,7 @@ export function VehicleViewer({
             onReady={() => setHasFrame(true)}
             markerAnchors={markerAnchors}
             markerTargetRef={markerTargetRef}
+            driveProgress={driveProgress}
           />
         </div>
       )}

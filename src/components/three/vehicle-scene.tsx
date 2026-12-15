@@ -2,12 +2,79 @@
 
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { ContactShadows, Environment, Lightformer, OrbitControls } from "@react-three/drei";
-import { Suspense, useMemo, type RefObject } from "react";
+import { Suspense, useMemo, useRef, type RefObject } from "react";
 import * as THREE from "three";
 
 import { VehicleModel } from "@/components/three/vehicle-model";
 
 type Paint = { colour: string; metalness: number; roughness: number };
+
+type Vec3 = readonly [number, number, number];
+
+/**
+ * Camera keyframes for the home-page drive. Progress 0→1 sweeps round the car
+ * from a front three-quarter, down the flank, to a high rear view. Positions are
+ * metres in the same space the model is normalised into.
+ */
+const DRIVE_KEYS: { t: number; pos: Vec3; look: Vec3 }[] = [
+  { t: 0.0, pos: [5.0, 1.4, -7.4], look: [0, 0.72, 0] },
+  { t: 0.5, pos: [9.2, 1.2, -0.2], look: [0, 0.7, 0] },
+  { t: 1.0, pos: [5.0, 1.9, 6.8], look: [0, 0.78, 0] },
+];
+
+const smoothstep = (x: number) => x * x * (3 - 2 * x);
+
+function sampleDrive(t: number, outPos: THREE.Vector3, outLook: THREE.Vector3) {
+  let i = 0;
+  while (i < DRIVE_KEYS.length - 2 && t > DRIVE_KEYS[i + 1].t) i += 1;
+
+  const a = DRIVE_KEYS[i];
+  const b = DRIVE_KEYS[i + 1];
+  const f = smoothstep(THREE.MathUtils.clamp((t - a.t) / (b.t - a.t || 1), 0, 1));
+
+  outPos.set(
+    a.pos[0] + (b.pos[0] - a.pos[0]) * f,
+    a.pos[1] + (b.pos[1] - a.pos[1]) * f,
+    a.pos[2] + (b.pos[2] - a.pos[2]) * f,
+  );
+  outLook.set(
+    a.look[0] + (b.look[0] - a.look[0]) * f,
+    a.look[1] + (b.look[1] - a.look[1]) * f,
+    a.look[2] + (b.look[2] - a.look[2]) * f,
+  );
+}
+
+/**
+ * Scroll-driven camera. Reads progress from a ref each frame (never React state,
+ * so scrolling costs no renders) and eases the camera toward the sampled pose.
+ */
+function CameraDrive({ progress }: { progress: { current: number } }) {
+  const camera = useThree((state) => state.camera);
+  const controls = useThree((state) => state.controls) as { target: THREE.Vector3 } | null;
+
+  const pos = useMemo(() => new THREE.Vector3(), []);
+  const look = useMemo(() => new THREE.Vector3(), []);
+  const focus = useMemo(() => new THREE.Vector3(), []);
+  const seeded = useRef(false);
+
+  useFrame(() => {
+    const t = THREE.MathUtils.clamp(progress.current ?? 0, 0, 1);
+    sampleDrive(t, pos, look);
+
+    if (!seeded.current) {
+      focus.copy(look);
+      camera.position.copy(pos);
+      seeded.current = true;
+    }
+
+    camera.position.lerp(pos, 0.12);
+    focus.lerp(look, 0.12);
+    camera.lookAt(focus);
+    if (controls?.target) controls.target.copy(focus);
+  });
+
+  return null;
+}
 
 export const PAINTS: Record<string, Paint> = {
   aerolite: { colour: "#d3cab7", metalness: 0.3, roughness: 0.46 },
@@ -71,6 +138,7 @@ export default function VehicleScene({
   onReady,
   markerAnchors,
   markerTargetRef,
+  driveProgress,
 }: {
   paintName?: string;
   wheelFinish?: string;
@@ -80,6 +148,8 @@ export default function VehicleScene({
   markerAnchors?: [number, number, number][];
   /** Overlay whose direct children, in order, receive those projections. */
   markerTargetRef?: RefObject<HTMLDivElement | null>;
+  /** Scroll progress (0→1) that drives the camera instead of OrbitControls. */
+  driveProgress?: { current: number };
 }) {
   const paint = PAINTS[paintName] ?? PAINTS.aerolite;
   const finish = WHEEL_FINISHES[wheelFinish] ?? WHEEL_FINISHES.satin;
@@ -187,19 +257,23 @@ export default function VehicleScene({
         color="#000000"
       />
 
-      <OrbitControls
-        makeDefault
-        target={[0, 0.62, 0]}
-        enablePan={false}
-        enableZoom
-        minDistance={4.4}
-        maxDistance={9}
-        minPolarAngle={Math.PI * 0.24}
-        maxPolarAngle={Math.PI * 0.48}
-        enableDamping={!reducedMotion}
-        dampingFactor={0.07}
-        autoRotate={false}
-      />
+      {driveProgress ? (
+        <CameraDrive progress={driveProgress} />
+      ) : (
+        <OrbitControls
+          makeDefault
+          target={[0, 0.62, 0]}
+          enablePan={false}
+          enableZoom
+          minDistance={4.4}
+          maxDistance={9}
+          minPolarAngle={Math.PI * 0.24}
+          maxPolarAngle={Math.PI * 0.48}
+          enableDamping={!reducedMotion}
+          dampingFactor={0.07}
+          autoRotate={false}
+        />
+      )}
 
       {markerAnchors && markerTargetRef && (
         <MarkerProjector anchors={markerAnchors} targetRef={markerTargetRef} />

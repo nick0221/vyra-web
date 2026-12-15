@@ -24,6 +24,12 @@ Last verified build: **passing** (`npm run build`, Next.js 16.5.1, Turbopack)
 - [x] **M3 Scroll narrative:** Lenis smooth scroll synced to GSAP ScrollTrigger,
       a reusable `Reveal`, and a chapters section whose hairline draws itself as
       you read. No scroll-jacking; reduced motion drops Lenis and the line.
+- [x] **M3b Home drive:** the home hero is a scroll-driven 3D drive — a pinned
+      full-viewport stage (`src/components/site/scroll-stage.tsx`) over a tall
+      track. Scrolling sweeps the camera front three-quarter → profile → rear and
+      advances a stage index and progress bar. Progress is written to a ref the
+      scene reads in `useFrame`, so scrolling causes no React render. No
+      scroll-jacking; reduced motion collapses the track to a static hero.
 - [x] **M2 3D foundation:** the VELA 3D render, a progressive viewer with an SVG
       fallback profile, WebGL probe and reduced-motion handling. Started as a
       procedural loft, then replaced with a real car mesh (`public/sports_car.glb`)
@@ -89,6 +95,7 @@ Last verified build: **passing** (`npm run build`, Next.js 16.5.1, Turbopack)
 | 2026-12-15 | `feat/vehicle-shape` | `feat: shutlines, door mirrors, bumper intakes, diffuser, denser wheels` | ✅ verified — `origin/feat/vehicle-shape` = `086ca91` |
 | 2026-12-15 | `feat/vehicle-model` | `feat: load a real car mesh with runtime paint, wheels and studio lighting` | ✅ verified — `origin/feat/vehicle-model` = `81c9cee` |
 | 2026-12-15 | `feat/vehicle-model` | `feat: monochrome trim — grey cladding, tail panel and interior accent` | ✅ verified — `origin/feat/vehicle-model` = `0fc704b` |
+| 2026-12-15 | `feat/home-drive` | `feat: scroll-driven 3D drive on the home hero` | pending push |
 
 Branch strategy: `main` is the stable branch; each milestone ships on a
 `feat/*`, `test/*` or `chore/*` branch and merges once its checks pass.
