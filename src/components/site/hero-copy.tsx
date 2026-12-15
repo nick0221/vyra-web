@@ -3,16 +3,19 @@
 import { useEffect, useRef, type ReactNode } from "react";
 
 /** Scroll distance, in pixels, over which the statement has fully receded. */
-const SPAN = 260;
+const SPAN = 340;
+
+/** How far the statement lifts as it goes. Kept small so it drifts, not exits. */
+const LIFT = 48;
 
 /**
- * The opening statement, which shrinks and fades out of the way as the visitor
- * scrolls into the 3D stage — the car gets the frame without the text sitting on
- * top of it.
+ * The opening statement, which drifts up and dissolves as the visitor scrolls
+ * into the 3D stage, so the car gets the frame unobstructed.
  *
- * The value is written straight to the node each frame (transform and opacity
- * only), so this costs no React renders and stays on the compositor. Under
- * reduced motion nothing is touched and the statement simply scrolls away.
+ * Deliberately transform-and-opacity only, and no scaling: scaling a two-column
+ * block from one corner shears the columns apart, which reads as a glitch rather
+ * than a recede. Nothing here animates layout, so it stays on the compositor and
+ * costs no React renders. Under reduced motion it is not touched at all.
  */
 export function HeroCopy({ children }: { children: ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -27,9 +30,8 @@ export function HeroCopy({ children }: { children: ReactNode }) {
     const update = () => {
       frame = 0;
       const progress = Math.min(1, Math.max(0, window.scrollY / SPAN));
-      const scale = 1 - 0.42 * progress;
 
-      element.style.transform = `translate3d(0, ${(-20 * progress).toFixed(1)}px, 0) scale(${scale.toFixed(4)})`;
+      element.style.transform = `translate3d(0, ${(-LIFT * progress).toFixed(1)}px, 0)`;
       element.style.opacity = (1 - progress).toFixed(3);
     };
 
@@ -47,7 +49,7 @@ export function HeroCopy({ children }: { children: ReactNode }) {
   }, []);
 
   return (
-    <div ref={ref} className="origin-top-left will-change-transform">
+    <div ref={ref} className="will-change-[transform,opacity]">
       {children}
     </div>
   );
