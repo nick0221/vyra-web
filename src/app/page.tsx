@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 
 import { Reveal } from "@/components/motion/reveal";
 import { ChapterNarrative } from "@/components/site/chapter-narrative";
+import { HeroCopy } from "@/components/site/hero-copy";
 import { ScrollStage } from "@/components/site/scroll-stage";
 import { VehicleDetails } from "@/components/site/vehicle-details";
 import { site } from "@/lib/site";
@@ -50,26 +51,28 @@ export default function HomePage() {
       />
 
       <section className="relative z-10 mx-auto w-full max-w-[1440px] bg-basalt px-6 pt-28 pb-16 md:px-10 lg:px-16 lg:pt-32">
-        <div className="border-hairline flex items-baseline justify-between gap-6 border-b pb-6">
-          <p className="label text-ash">
-            {site.brand} · {site.model}
-          </p>
-          <p className="label hidden text-ash/70 sm:block">
-            Electric grand tourer · Prototype 001
-          </p>
-        </div>
+        <HeroCopy>
+          <div className="border-hairline flex items-baseline justify-between gap-6 border-b pb-6">
+            <p className="label text-ash">
+              {site.brand} · {site.model}
+            </p>
+            <p className="label hidden text-ash/70 sm:block">
+              Electric grand tourer · Prototype 001
+            </p>
+          </div>
 
-        <div className="mt-14 grid gap-10 lg:grid-cols-12 lg:items-end lg:gap-8">
-          <h1 className="max-w-[15ch] font-display text-display-lg leading-[0.92] tracking-[-0.025em] text-balance lg:col-span-7">
-            A grand tourer, made slowly.
-          </h1>
+          <div className="mt-14 grid gap-10 lg:grid-cols-12 lg:items-end lg:gap-8">
+            <h1 className="max-w-[15ch] font-display text-display-lg leading-[0.92] tracking-[-0.025em] text-balance lg:col-span-7">
+              A grand tourer, made slowly.
+            </h1>
 
-          <p className="max-w-[44ch] text-lg leading-relaxed text-ash lg:col-span-5">
-            VELA is a low-volume electric grand tourer built around restraint — a
-            single-piece body, a hand-finished cabin, and no surface that exists
-            only to be noticed.
-          </p>
-        </div>
+            <p className="max-w-[44ch] text-lg leading-relaxed text-ash lg:col-span-5">
+              VELA is a low-volume electric grand tourer built around restraint — a
+              single-piece body, a hand-finished cabin, and no surface that exists
+              only to be noticed.
+            </p>
+          </div>
+        </HeroCopy>
       </section>
 
       <ScrollStage />
