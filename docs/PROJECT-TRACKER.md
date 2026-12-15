@@ -25,11 +25,18 @@ Last verified build: **passing** (`npm run build`, Next.js 16.5.1, Turbopack)
       a reusable `Reveal`, and a chapters section whose hairline draws itself as
       you read. No scroll-jacking; reduced motion drops Lenis and the line.
 - [x] **M3b Home drive:** the home hero is a scroll-driven 3D drive — a pinned
-      full-viewport stage (`src/components/site/scroll-stage.tsx`) over a tall
-      track. Scrolling sweeps the camera front three-quarter → profile → rear and
-      advances a stage index and progress bar. Progress is written to a ref the
-      scene reads in `useFrame`, so scrolling causes no React render. No
-      scroll-jacking; reduced motion collapses the track to a static hero.
+      full-viewport stage over a tall track. Scrolling sweeps the camera front
+      three-quarter → profile → rear, and the display furniture (stage badge,
+      progress rule, headline figures, call to action) fades in once the car has
+      pinned, so the car is the opening and the specification is the reveal.
+      Progress is written to a ref the scene reads in `useFrame`, so scrolling
+      causes no React render. No scroll-jacking; reduced motion collapses the
+      track to a static hero.
+- [x] **M3c Specification:** `src/lib/vehicle/spec.ts` is the single source of the
+      published figures and the three detail cards on `/` (`Powertrain`,
+      `Chassis`, `Cabin`). Body dimensions are read from `VEHICLE`, so the page
+      cannot disagree with the model it renders. Performance figures are
+      placeholders.
 - [x] **M2 3D foundation:** the VELA 3D render, a progressive viewer with an SVG
       fallback profile, WebGL probe and reduced-motion handling. Started as a
       procedural loft, then replaced with a real car mesh (`public/sports_car.glb`)
@@ -96,6 +103,7 @@ Last verified build: **passing** (`npm run build`, Next.js 16.5.1, Turbopack)
 | 2026-12-15 | `feat/vehicle-model` | `feat: load a real car mesh with runtime paint, wheels and studio lighting` | ✅ verified — `origin/feat/vehicle-model` = `81c9cee` |
 | 2026-12-15 | `feat/vehicle-model` | `feat: monochrome trim — grey cladding, tail panel and interior accent` | ✅ verified — `origin/feat/vehicle-model` = `0fc704b` |
 | 2026-12-15 | `feat/home-drive` | `feat: scroll-driven 3D drive on the home hero` | ✅ verified — `origin/feat/home-drive` = `79ca7ab` |
+| 2026-12-15 | `feat/home-drive` | `feat: pinned spec strip, stage badge and specification cards` | pending push |
 
 Branch strategy: `main` is the stable branch; each milestone ships on a
 `feat/*`, `test/*` or `chore/*` branch and merges once its checks pass.
@@ -135,6 +143,11 @@ Legend: ✅ pass · ❌ fail · ⚪ not run yet
 
 ## KNOWN LIMITATIONS
 
+- The hero drive has been checked at one desktop viewport (1112×670 CSS). The
+  camera pulls back automatically on narrow viewports (the orbit radius is scaled
+  by the aspect ratio in `fitPull`), but that framing has **not** been eyeballed
+  on a phone, and neither has the reduced-motion fallback — both need a device
+  pass before this is called done.
 - The VELA on the hero is a **third-party car mesh** (`public/sports_car.glb`,
   a McLaren 600LT asset exported from Sketchfab). It is used here as a stand-in
   for the fictional VELA and is **not cleared for commercial use** — its licence

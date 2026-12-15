@@ -17,12 +17,34 @@ type Vec3 = readonly [number, number, number];
  * metres in the same space the model is normalised into.
  */
 const DRIVE_KEYS: { t: number; pos: Vec3; look: Vec3 }[] = [
-  { t: 0.0, pos: [5.0, 1.4, -7.4], look: [0, 0.72, 0] },
-  { t: 0.5, pos: [9.2, 1.2, -0.2], look: [0, 0.7, 0] },
-  { t: 1.0, pos: [5.0, 1.9, 6.8], look: [0, 0.78, 0] },
+  { t: 0.0, pos: [5.0, 1.4, -7.4], look: [0, 0.42, 0] },
+  { t: 0.5, pos: [9.2, 1.2, -0.2], look: [0, 0.4, 0] },
+  { t: 1.0, pos: [5.0, 1.9, 6.8], look: [0, 0.46, 0] },
 ];
 
 const smoothstep = (x: number) => x * x * (3 - 2 * x);
+
+/** Widest the car gets on screen (the profile view) plus a margin, in metres. */
+const HALF_WIDTH = 2.55;
+
+/** Distance the keyframes are authored at. The fit only ever pulls further out. */
+const NOMINAL_DISTANCE = 9;
+
+/**
+ * How far the framed car has to be pulled back for this viewport.
+ *
+ * The keyframes are authored for a wide window. Horizontal field of view shrinks
+ * with the aspect ratio, so in portrait the profile view would be cropped to a
+ * fragment. Scaling the orbit radius keeps the whole car in frame and leaves the
+ * desktop framing exactly as authored, because the factor never drops below 1.
+ */
+function fitPull(camera: THREE.Camera, width: number, height: number): number {
+  const fov = ((camera as THREE.PerspectiveCamera).fov ?? 27) * THREE.MathUtils.DEG2RAD;
+  const aspect = height > 0 ? width / height : 1.6;
+  const fit = HALF_WIDTH / (Math.tan(fov / 2) * Math.max(aspect, 0.35));
+
+  return THREE.MathUtils.clamp(fit / NOMINAL_DISTANCE, 1, 3);
+}
 
 function sampleDrive(t: number, outPos: THREE.Vector3, outLook: THREE.Vector3) {
   let i = 0;
@@ -50,8 +72,13 @@ function sampleDrive(t: number, outPos: THREE.Vector3, outLook: THREE.Vector3) {
  */
 function CameraDrive({ progress }: { progress: { current: number } }) {
   const camera = useThree((state) => state.camera);
+  const size = useThree((state) => state.size);
   const controls = useThree((state) => state.controls) as { target: THREE.Vector3 } | null;
 
+  const pull = useMemo(
+    () => fitPull(camera, size.width, size.height),
+    [camera, size.width, size.height],
+  );
   const pos = useMemo(() => new THREE.Vector3(), []);
   const look = useMemo(() => new THREE.Vector3(), []);
   const focus = useMemo(() => new THREE.Vector3(), []);
@@ -60,6 +87,7 @@ function CameraDrive({ progress }: { progress: { current: number } }) {
   useFrame(() => {
     const t = THREE.MathUtils.clamp(progress.current ?? 0, 0, 1);
     sampleDrive(t, pos, look);
+    pos.multiplyScalar(pull);
 
     if (!seeded.current) {
       focus.copy(look);

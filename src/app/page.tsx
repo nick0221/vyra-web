@@ -1,23 +1,15 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 
 import { Reveal } from "@/components/motion/reveal";
 import { ChapterNarrative } from "@/components/site/chapter-narrative";
 import { ScrollStage } from "@/components/site/scroll-stage";
-import { buttonStyles } from "@/components/ui/button";
+import { VehicleDetails } from "@/components/site/vehicle-details";
 import { site } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: `${site.brand} ${site.model}`,
   description: site.description,
 };
-
-const figures = [
-  { label: "Range", value: "482", unit: "mi" },
-  { label: "0–62 mph", value: "3.1", unit: "s" },
-  { label: "Peak output", value: "918", unit: "hp" },
-  { label: "Kerb weight", value: "1,940", unit: "kg" },
-] as const;
 
 const principles = [
   {
@@ -57,36 +49,26 @@ export default function HomePage() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
       />
 
-      <section className="relative z-10 mx-auto w-full max-w-[1440px] px-6 pt-28 pb-12 md:px-10 lg:px-16 lg:pt-32">
-        <div className="grid gap-10 lg:grid-cols-12 lg:items-end">
-          <div className="lg:col-span-7">
-            <p className="label text-ash">
-              {site.brand} · {site.model} · Grand tourer
-            </p>
+      <section className="relative z-10 mx-auto w-full max-w-[1440px] bg-basalt px-6 pt-28 pb-16 md:px-10 lg:px-16 lg:pt-32">
+        <div className="border-hairline flex items-baseline justify-between gap-6 border-b pb-6">
+          <p className="label text-ash">
+            {site.brand} · {site.model}
+          </p>
+          <p className="label hidden text-ash/70 sm:block">
+            Electric grand tourer · Prototype 001
+          </p>
+        </div>
 
-            <h1 className="mt-8 max-w-[18ch] font-display text-display-lg leading-[0.92] tracking-[-0.025em] text-balance">
-              A grand tourer, made slowly.
-            </h1>
-          </div>
+        <div className="mt-14 grid gap-10 lg:grid-cols-12 lg:items-end lg:gap-8">
+          <h1 className="max-w-[15ch] font-display text-display-lg leading-[0.92] tracking-[-0.025em] text-balance lg:col-span-7">
+            A grand tourer, made slowly.
+          </h1>
 
-          <div className="lg:col-span-5">
-            <div className="border-t border-hairline pt-8">
-              <p className="max-w-[46ch] text-lg leading-relaxed text-ash">
-                VELA is a low-volume electric grand tourer built around restraint — a
-                single-piece body, a hand-finished cabin, and no surface that exists
-                only to be noticed.
-              </p>
-
-              <div className="mt-8 flex flex-wrap gap-4">
-                <Link href="/configure" className={buttonStyles("primary")}>
-                  Build your VELA
-                </Link>
-                <Link href="/book" className={buttonStyles("quiet")}>
-                  Book a viewing
-                </Link>
-              </div>
-            </div>
-          </div>
+          <p className="max-w-[44ch] text-lg leading-relaxed text-ash lg:col-span-5">
+            VELA is a low-volume electric grand tourer built around restraint — a
+            single-piece body, a hand-finished cabin, and no surface that exists
+            only to be noticed.
+          </p>
         </div>
       </section>
 
@@ -94,28 +76,7 @@ export default function HomePage() {
 
       <ChapterNarrative />
 
-      <section
-        aria-labelledby="figures-heading"
-        className="border-hairline mx-auto w-full max-w-[1440px] border-t px-6 py-16 md:px-10 lg:px-16"
-      >
-        <h2 id="figures-heading" className="sr-only">
-          Vehicle figures
-        </h2>
-        <p className="label mb-10 text-ash/70">Pre-production figures</p>
-        <Reveal>
-          <dl className="grid grid-cols-2 gap-x-8 gap-y-10 md:grid-cols-4">
-            {figures.map((figure) => (
-              <div key={figure.label} className="border-hairline border-t pt-4">
-                <dt className="label text-ash">{figure.label}</dt>
-                <dd className="spec-figure mt-3 flex items-baseline gap-1 text-3xl text-bone">
-                  {figure.value}
-                  <span className="label text-ash">{figure.unit}</span>
-                </dd>
-              </div>
-            ))}
-          </dl>
-        </Reveal>
-      </section>
+      <VehicleDetails />
 
       <section
         aria-labelledby="principles-heading"
