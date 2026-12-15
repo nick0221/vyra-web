@@ -11,6 +11,10 @@ import {
   VEHICLE,
   WHEEL_POSITIONS,
   loftGeometry,
+  sideBeltPoints,
+  sideCutPoints,
+  topCrossPoints,
+  topLinePoints,
 } from "@/lib/vehicle/geometry";
 
 type Paint = { colour: string; metalness: number; roughness: number };
@@ -100,7 +104,7 @@ function Wheel({
   );
 
   const spokes = useMemo(
-    () => Array.from({ length: 7 }, (_, i) => (i / 7) * Math.PI * 2),
+    () => Array.from({ length: 10 }, (_, i) => (i / 10) * Math.PI * 2),
     [],
   );
 
@@ -146,7 +150,7 @@ function Wheel({
       {spokes.map((angle) => (
         <group key={angle} position={[0, face - side * 0.004, 0]} rotation={[0, angle, 0]}>
           <mesh position={[radius * 0.37, 0, 0]}>
-            <boxGeometry args={[radius * 0.62, 0.026, 0.07]} />
+            <boxGeometry args={[radius * 0.62, 0.02, 0.055]} />
             <meshStandardMaterial
               color={finish.trim}
               metalness={1}
@@ -183,6 +187,90 @@ function WheelWell({ side, z }: { side: number; z: number }) {
       <cylinderGeometry args={[radius * 1.07, radius * 1.07, 0.02, 40, 1]} />
       <meshStandardMaterial color="#070707" roughness={1} metalness={0} />
     </mesh>
+  );
+}
+
+/**
+ * A single panel gap: a thin dark tube laid along a line sampled from the body
+ * skin. Inset a few millimetres so it reads as a shadowed gap, not a bead.
+ */
+function Shutline({ points, radius = 0.0045 }: { points: THREE.Vector3[]; radius?: number }) {
+  const geometry = useMemo(
+    () =>
+      new THREE.TubeGeometry(
+        new THREE.CatmullRomCurve3(points, false, "catmullrom", 0.15),
+        Math.max(10, points.length * 3),
+        radius,
+        4,
+        false,
+      ),
+    [points, radius],
+  );
+
+  useEffect(() => () => geometry.dispose(), [geometry]);
+
+  return (
+    <mesh geometry={geometry}>
+      <meshStandardMaterial color="#0a0a0a" roughness={0.95} metalness={0.1} />
+    </mesh>
+  );
+}
+
+/** Door and bonnet shutlines on both sides, traced from the body loft. */
+function Shutlines() {
+  const lines = useMemo(() => {
+    const out: THREE.Vector3[][] = [];
+
+    for (const sign of [1, -1] as const) {
+      out.push(sideCutPoints(BODY_SECTIONS, -0.95, 0.22, 0.85, sign));
+      out.push(sideCutPoints(BODY_SECTIONS, 0.62, 0.22, 0.85, sign));
+      out.push(sideBeltPoints(BODY_SECTIONS, -0.95, 0.62, 0.22, sign));
+      out.push(sideBeltPoints(BODY_SECTIONS, -0.95, 0.62, 0.85, sign));
+    }
+
+    out.push(topLinePoints(BODY_SECTIONS, -0.62, -2.14, -1.0));
+    out.push(topLinePoints(BODY_SECTIONS, 0.62, -2.14, -1.0));
+    out.push(topCrossPoints(BODY_SECTIONS, -1.0, -0.62, 0.62));
+
+    return out;
+  }, []);
+
+  return (
+    <>
+      {lines.map((points, index) =>
+        points.length > 2 ? <Shutline key={index} points={points} /> : null,
+      )}
+    </>
+  );
+}
+
+/** Door mirror: painted housing on a short stalk, dark glass facing the cabin. */
+function Mirror({ side, paint }: { side: number; paint: Paint }) {
+  return (
+    <group position={[side * 0.985, 0.855, -0.72]}>
+      <mesh position={[-side * 0.05, 0, 0.02]}>
+        <boxGeometry args={[0.09, 0.028, 0.03]} />
+        <meshStandardMaterial
+          color={paint.colour}
+          metalness={paint.metalness}
+          roughness={paint.roughness}
+        />
+      </mesh>
+      <mesh position={[side * 0.055, 0, 0]} castShadow>
+        <boxGeometry args={[0.085, 0.072, 0.155]} />
+        <meshPhysicalMaterial
+          color={paint.colour}
+          metalness={paint.metalness}
+          roughness={paint.roughness}
+          clearcoat={0.6}
+          clearcoatRoughness={0.25}
+        />
+      </mesh>
+      <mesh position={[side * 0.055, 0, 0.078]}>
+        <planeGeometry args={[0.12, 0.055]} />
+        <meshStandardMaterial color="#0b0f10" metalness={0.5} roughness={0.12} />
+      </mesh>
+    </group>
   );
 }
 
@@ -229,6 +317,8 @@ function Vehicle({
         />
       </mesh>
 
+      <Shutlines />
+
       {/* Front light blade, recessed into a dark band on the nose panel */}
       <mesh position={[0, 0.56, -2.312]}>
         <boxGeometry args={[1.12, 0.055, 0.016]} />
@@ -271,9 +361,13 @@ function Vehicle({
         <meshStandardMaterial color="#0d0c0b" roughness={0.9} metalness={0.2} />
       </mesh>
 
-      {/* No door mirrors: this is a form study, and a stalked mirror on a
-          stylised body always reads as a stuck-on block. The canopy is
-          deliberately clean instead. */}
+      {/* Diffuser fins under the tail */}
+      {[-0.45, -0.15, 0.15, 0.45].map((x) => (
+        <mesh key={`fin-${x}`} position={[x, 0.15, 2.25]}>
+          <boxGeometry args={[0.02, 0.14, 0.18]} />
+          <meshStandardMaterial color="#0b0b0a" roughness={0.9} metalness={0.15} />
+        </mesh>
+      ))}
 
       {/* Dark chin under the nose, so the tall front face reads in two tiers */}
       <mesh position={[0, 0.245, -2.288]}>
@@ -286,6 +380,17 @@ function Vehicle({
         <boxGeometry args={[1.42, 0.028, 0.16]} />
         <meshStandardMaterial color="#0b0b0a" roughness={0.92} metalness={0.12} />
       </mesh>
+
+      {/* Bumper corner intakes */}
+      {[-0.55, 0.55].map((x) => (
+        <mesh key={`intake-${x}`} position={[x, 0.44, -2.305]}>
+          <boxGeometry args={[0.26, 0.15, 0.02]} />
+          <meshStandardMaterial color="#080808" roughness={0.95} metalness={0.1} />
+        </mesh>
+      ))}
+
+      <Mirror side={1} paint={paint} />
+      <Mirror side={-1} paint={paint} />
 
       {WHEEL_POSITIONS.map((wheel) => (
         <WheelWell key={`well-${wheel.side}-${wheel.z}`} side={wheel.side} z={wheel.z} />

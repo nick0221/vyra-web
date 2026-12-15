@@ -256,6 +256,122 @@ const GLASS_STATIONS: GlassStation[] = [
 
 export const GREENHOUSE_SECTIONS: Section[] = GLASS_STATIONS.map(glassSection);
 
+/* --------------------------------------------------------------------------
+ * Surface lines for shutlines. Everything here samples the loft itself, so a
+ * panel gap lies exactly on the skin instead of floating over a curved panel —
+ * which is the failure mode that makes procedural cars look fake.
+ * ------------------------------------------------------------------------ */
+
+/** Linearly interpolate the section table at an arbitrary z. */
+export function sectionAt(sections: Section[], z: number): Section {
+  const first = sections[0];
+  const last = sections[sections.length - 1];
+  if (z <= first.z) return first;
+  if (z >= last.z) return last;
+
+  for (let i = 0; i < sections.length - 1; i += 1) {
+    const a = sections[i];
+    const b = sections[i + 1];
+    if (z >= a.z && z <= b.z) {
+      const t = b.z === a.z ? 0 : (z - a.z) / (b.z - a.z);
+      const lerp = (p: number, q: number) => p + (q - p) * t;
+      return {
+        z,
+        halfWidth: lerp(a.halfWidth, b.halfWidth),
+        topHalfWidth: lerp(a.topHalfWidth, b.topHalfWidth),
+        bottomHalfWidth: lerp(a.bottomHalfWidth, b.bottomHalfWidth),
+        yBottom: lerp(a.yBottom, b.yBottom),
+        yTop: lerp(a.yTop, b.yTop),
+        shoulderY: lerp(a.shoulderY, b.shoulderY),
+      };
+    }
+  }
+
+  return last;
+}
+
+/** A vertical-ish line up one flank at a fixed z — a door's front or rear cut. */
+export function sideCutPoints(
+  sections: Section[],
+  z: number,
+  yLow: number,
+  yHigh: number,
+  xSign: 1 | -1,
+): THREE.Vector3[] {
+  return roundedHalf(sectionAt(sections, z))
+    .filter(([x, y]) => y >= yLow && y <= yHigh && x > 0.1)
+    .map(([x, y]) => new THREE.Vector3((x - 0.004) * xSign, y, z));
+}
+
+/** A fore-aft line at a constant height along one flank — beltline or sill. */
+export function sideBeltPoints(
+  sections: Section[],
+  zFrom: number,
+  zTo: number,
+  yTarget: number,
+  xSign: 1 | -1,
+  steps = 28,
+): THREE.Vector3[] {
+  const points: THREE.Vector3[] = [];
+
+  for (let i = 0; i <= steps; i += 1) {
+    const z = zFrom + ((zTo - zFrom) * i) / steps;
+    const half = roundedHalf(sectionAt(sections, z));
+    let best: [number, number] | null = null;
+    let bestDelta = Infinity;
+
+    for (const [x, y] of half) {
+      if (x < 0.15) continue;
+      const delta = Math.abs(y - yTarget);
+      if (delta < bestDelta) {
+        bestDelta = delta;
+        best = [x, y];
+      }
+    }
+
+    if (best) points.push(new THREE.Vector3((best[0] - 0.004) * xSign, best[1], z));
+  }
+
+  return points;
+}
+
+/** A fore-aft line on the flat top panel at a constant x — a bonnet cut. */
+export function topLinePoints(
+  sections: Section[],
+  x: number,
+  zFrom: number,
+  zTo: number,
+  steps = 28,
+): THREE.Vector3[] {
+  const points: THREE.Vector3[] = [];
+
+  for (let i = 0; i <= steps; i += 1) {
+    const z = zFrom + ((zTo - zFrom) * i) / steps;
+    points.push(new THREE.Vector3(x, sectionAt(sections, z).yTop - 0.004, z));
+  }
+
+  return points;
+}
+
+/** A line across the top panel at a fixed z — closing a bonnet cut. */
+export function topCrossPoints(
+  sections: Section[],
+  z: number,
+  xFrom: number,
+  xTo: number,
+  steps = 16,
+): THREE.Vector3[] {
+  const y = sectionAt(sections, z).yTop - 0.004;
+  const points: THREE.Vector3[] = [];
+
+  for (let i = 0; i <= steps; i += 1) {
+    const x = xFrom + ((xTo - xFrom) * i) / steps;
+    points.push(new THREE.Vector3(x, y, z));
+  }
+
+  return points;
+}
+
 /**
  * Loft a closed surface through the given sections.
  *
