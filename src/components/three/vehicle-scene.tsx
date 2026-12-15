@@ -1,8 +1,8 @@
 "use client";
 
-import { Canvas, useThree } from "@react-three/fiber";
+import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { ContactShadows, Environment, Lightformer, OrbitControls } from "@react-three/drei";
-import { useEffect, useMemo } from "react";
+import { useEffect, useMemo, type RefObject } from "react";
 import * as THREE from "three";
 
 import {
@@ -255,14 +255,58 @@ function Vehicle({ paint }: { paint: Paint }) {
   );
 }
 
+/**
+ * Projects world-space anchors into screen pixels and writes the result straight
+ * onto the overlay's DOM children. No React state and no portal per marker, so
+ * orbiting the camera does not trigger a single re-render.
+ */
+function MarkerProjector({
+  anchors,
+  targetRef,
+}: {
+  anchors: [number, number, number][];
+  targetRef: RefObject<HTMLDivElement | null>;
+}) {
+  const camera = useThree((state) => state.camera);
+  const size = useThree((state) => state.size);
+  const point = useMemo(() => new THREE.Vector3(), []);
+
+  useFrame(() => {
+    const host = targetRef.current;
+    if (!host) return;
+
+    for (let index = 0; index < anchors.length; index += 1) {
+      const element = host.children[index] as HTMLElement | undefined;
+      if (!element) continue;
+
+      const [x, y, z] = anchors[index];
+      point.set(x, y, z).project(camera);
+
+      element.style.visibility = point.z > 1 ? "hidden" : "visible";
+      element.style.transform = `translate3d(${((point.x * 0.5 + 0.5) * size.width).toFixed(1)}px, ${(
+        (-point.y * 0.5 + 0.5) *
+        size.height
+      ).toFixed(1)}px, 0)`;
+    }
+  });
+
+  return null;
+}
+
 export default function VehicleScene({
   paintName = "aerolite",
   reducedMotion = false,
   onReady,
+  markerAnchors,
+  markerTargetRef,
 }: {
   paintName?: keyof typeof PAINTS;
   reducedMotion?: boolean;
   onReady?: () => void;
+  /** World-space points to project into the DOM overlay each frame. */
+  markerAnchors?: [number, number, number][];
+  /** Overlay whose direct children, in order, receive those projections. */
+  markerTargetRef?: RefObject<HTMLDivElement | null>;
 }) {
   const paint = PAINTS[paintName] ?? PAINTS.aerolite;
 
@@ -350,6 +394,10 @@ export default function VehicleScene({
         dampingFactor={0.07}
         autoRotate={false}
       />
+
+      {markerAnchors && markerTargetRef && (
+        <MarkerProjector anchors={markerAnchors} targetRef={markerTargetRef} />
+      )}
     </Canvas>
   );
 }

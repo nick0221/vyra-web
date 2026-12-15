@@ -1,7 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useState, useSyncExternalStore } from "react";
+import { useState, useSyncExternalStore, type RefObject } from "react";
 
 import { cn } from "@/lib/cn";
 import { VehicleSilhouette } from "@/components/vehicle/vehicle-silhouette";
@@ -52,7 +52,16 @@ function subscribeMotion(onChange: () => void) {
  * - Reduced motion keeps the model interactive but stops the renderer from
  *   running a continuous frame loop.
  */
-export function VehicleViewer({ className }: { className?: string }) {
+export function VehicleViewer({
+  className,
+  markerAnchors,
+  markerTargetRef,
+}: {
+  className?: string;
+  /** World-space anchors projected onto the overlay by the scene each frame. */
+  markerAnchors?: [number, number, number][];
+  markerTargetRef?: RefObject<HTMLDivElement | null>;
+}) {
   const status = useSyncExternalStore<Status>(
     noopSubscribe,
     () => (detectWebGL() ? "supported" : "unsupported"),
@@ -86,7 +95,12 @@ export function VehicleViewer({ className }: { className?: string }) {
             hasFrame ? "opacity-100" : "opacity-0",
           )}
         >
-          <VehicleScene reducedMotion={reducedMotion} onReady={() => setHasFrame(true)} />
+          <VehicleScene
+            reducedMotion={reducedMotion}
+            onReady={() => setHasFrame(true)}
+            markerAnchors={markerAnchors}
+            markerTargetRef={markerTargetRef}
+          />
         </div>
       )}
 

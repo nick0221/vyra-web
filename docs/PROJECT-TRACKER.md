@@ -29,15 +29,19 @@ Last verified build: **passing** (`npm run build`, Next.js 16.5.1, Turbopack)
       assembly, progressive viewer with SVG fallback, WebGL probe and
       reduced-motion handling. Door mirrors are deliberately omitted — this is a
       form study, not a road-going car.
+- [x] **M4 Design exploration:** `/design` route with the model and six numbered
+      markers projected from real world-space anchors in `src/lib/vehicle/hotspots.ts`.
+      Markers are ordinary DOM buttons in an overlay the scene positions each
+      frame — no portals. The list beside the car repeats them, so the page works
+      with a keyboard, a screen reader, and with no WebGL. First navigation entry.
 - [x] Documentation: README, environment template, this tracker
 
 ## IN PROGRESS
 
-- [ ] M3 scroll narrative on `feat/scroll-narrative` — built, pending review
+- [ ] M4 design exploration on `feat/design-exploration` — built, pending review
 
 ## UPCOMING
 
-- [ ] M4 Design exploration page with geometry-anchored hotspots
 - [ ] M5 Configurator with URL state and server-verified pricing
 - [ ] M6 Booking flow: data layer, validation, email, admin inbox
 - [ ] M7 Showrooms, contact, legal, SEO, analytics
@@ -56,6 +60,7 @@ Last verified build: **passing** (`npm run build`, Next.js 16.5.1, Turbopack)
 | 2026-12-14 | `feat/3d-foundation` | `feat: smooth clay body finish, wider canopy, clean nose` | ✅ verified — `origin/feat/3d-foundation` = `5e3eb05` |
 | 2026-12-15 | `feat/design-system` | `feat: button and text-field primitives` | ✅ verified — `origin/feat/design-system` = `43adea4` |
 | 2026-12-15 | `feat/scroll-narrative` | `feat: smooth scroll and chapter narrative` | ✅ verified — `origin/feat/scroll-narrative` = `000b41c` |
+| 2026-12-15 | `feat/design-exploration` | `feat: design explorer with geometry-anchored markers` | pending push |
 
 Branch strategy: `main` is the stable branch; each milestone ships on a
 `feat/*`, `test/*` or `chore/*` branch and merges once its checks pass.
@@ -66,15 +71,16 @@ Branch strategy: `main` is the stable branch; each milestone ships on a
 
 | Check | Result | Notes |
 | --- | --- | --- |
-| Production build | ✅ pass | 2 static routes, TypeScript clean |
+| Production build | ✅ pass | 3 static routes (`/`, `/design`), TypeScript clean |
 | TypeScript | ✅ pass | `tsc --noEmit` and `next build` both clean |
 | Lint | ✅ pass | `npm run lint`, zero errors/warnings |
 | Unit tests | ⚪ none yet | Vitest added at M6 |
 | E2E tests | ⚪ none yet | Playwright added at M6 |
 | Lighthouse | ⚪ not measured | Baseline at M8 |
-| Responsive check | ⚪ manual | Verified once at ~408 px hero; full sweep at M8 |
-| Browser console | ✅ pass | Zero errors/warnings on `/` in dev, after 3D mount |
+| Responsive check | ⚪ manual | Verified at ~320 px; wide-screen sweep still due |
+| Browser console | ✅ pass | Zero errors on `/` and `/design` in dev, after 3D mount |
 | 3D fallbacks | ✅ pass | SVG profile painted first; canvas crossfades over it |
+| Hotspot projection | ✅ pass | All six markers project and hide correctly when behind the camera |
 
 Legend: ✅ pass · ❌ fail · ⚪ not run yet
 
@@ -86,8 +92,10 @@ Legend: ✅ pass · ❌ fail · ⚪ not run yet
   scanned asset. It reads sculptural rather than photoreal by design. No `.glb`
   slot is wired yet; the swap point arrives with the configurator.
 - Paint is limited to four brand colours. Nothing is unlockable or priced yet.
-- No navigation links in the header by design: the rule in `src/lib/site.ts` forbids
-  linking to routes that do not exist. Links unlock as milestones land.
+- Navigation holds a single entry (`/design`). The rule in `src/lib/site.ts` forbids
+  linking to routes that do not exist, so links unlock as milestones land.
+- The design explorer's hotspot copy is editorial, not sourced from a design
+  programme. No measurements are published anywhere on the site.
 - Performance figures on the home page are invented pre-production numbers for a
   fictional car and are labelled as such in the footer.
 - No database, email, admin surface or booking flow yet.

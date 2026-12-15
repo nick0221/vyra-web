@@ -27,7 +27,9 @@ export type NavItem = {
  * Empty until each route ships. Add entries as the corresponding milestone
  * lands — never ahead of it.
  */
-export const navigation: NavItem[] = [];
+export const navigation: NavItem[] = [
+  { href: "/design", label: "Design", index: "01" },
+];
 
 /** Set once /book exists. Null keeps the header free of a dead CTA. */
 export const primaryCta: NavItem | null = null;
