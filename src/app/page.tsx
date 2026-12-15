@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 
 import { Reveal } from "@/components/motion/reveal";
-import { ChapterNarrative } from "@/components/site/chapter-narrative";
 import { HeroCopy } from "@/components/site/hero-copy";
 import { ScrollStage } from "@/components/site/scroll-stage";
 import { VehicleDetails } from "@/components/site/vehicle-details";
@@ -76,8 +75,6 @@ export default function HomePage() {
       </section>
 
       <ScrollStage />
-
-      <ChapterNarrative />
 
       <VehicleDetails />
 
