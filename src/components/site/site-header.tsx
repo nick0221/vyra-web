@@ -80,7 +80,7 @@ export function SiteHeader() {
           className={cn(
             "intro group/bar relative flex w-full items-center justify-between overflow-hidden border transition-[max-width,padding,background-color,border-color] duration-500 ease-out",
             scrolled
-              ? "border-hairline bg-basalt/90 px-4 py-3 backdrop-blur-md md:max-w-[11rem] md:hover:max-w-[1440px] md:hover:px-8 lg:hover:px-16"
+              ? "border-hairline bg-basalt/90 px-4 py-3 backdrop-blur-md md:max-w-[4rem] md:hover:max-w-[1440px] md:hover:px-8 lg:hover:px-16"
               : "max-w-[1440px] border-transparent bg-transparent px-5 py-4 md:px-10 lg:px-16",
           )}
         >
@@ -121,9 +121,9 @@ export function SiteHeader() {
                 and puts the mark away, so the chip never carries both. */}
             <BrandMark
               className={cn(
-                "h-[17px] w-[17px] shrink-0 overflow-hidden transition-[max-width,opacity] duration-500 ease-out",
+                "h-[21px] w-[21px] shrink-0 overflow-hidden transition-[max-width,opacity] duration-500 ease-out",
                 scrolled
-                  ? "max-w-0 opacity-0 md:max-w-[17px] md:opacity-100 md:group-hover/bar:max-w-0 md:group-hover/bar:opacity-0 md:group-focus-within/bar:max-w-0 md:group-focus-within/bar:opacity-0"
+                  ? "max-w-0 opacity-0 md:max-w-[21px] md:opacity-100 md:group-hover/bar:max-w-0 md:group-hover/bar:opacity-0 md:group-focus-within/bar:max-w-0 md:group-focus-within/bar:opacity-0"
                   : "max-w-0 opacity-0",
               )}
             />
