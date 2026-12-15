@@ -180,6 +180,7 @@ Last verified build: **passing** (`npm run build`, Next.js 16.5.1, Turbopack)
 | 2026-12-16 | `feat/home-drive` | `feat: enlarge the chip mark and let the compressed nav hug it` | ✅ verified — `origin/feat/home-drive` = `f11addb` |
 | 2026-12-16 | `feat/home-drive` | `feat: stand the footer on a faded ghost of the wordmark` | ✅ verified — `origin/feat/home-drive` = `fbab0e7` |
 | 2026-12-16 | `feat/home-drive` | `feat: drive the design-intent section from scroll, and fix the stagger that never applied` | ✅ verified — `origin/feat/home-drive` = `2ad1dc3` |
+| 2026-12-16 | `feat/home-drive` | `feat: assemble the footer block by block, and float the ghost mark in` | ✅ verified — `origin/feat/home-drive` = `b7f58cf` |
 
 Branch strategy: `main` is the stable branch; each milestone ships on a
 `feat/*`, `test/*` or `chore/*` branch and merges once its checks pass.
