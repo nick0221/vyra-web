@@ -122,6 +122,7 @@ Last verified build: **passing** (`npm run build`, Next.js 16.5.1, Turbopack)
 | 2026-12-15 | `feat/home-drive` | `feat: recede the hero statement as the drive takes the frame` | ✅ verified — `origin/feat/home-drive` = `8a23812` |
 | 2026-12-15 | `feat/home-drive` | `fix: recede the hero statement with fade and lift, not a corner scale` | ✅ verified — `origin/feat/home-drive` = `aa4c243` |
 | 2026-12-15 | `feat/home-drive` | `feat: stand the car on a 3d turntable with a show-light rig` | ✅ verified — `origin/feat/home-drive` = `2e4d4eb` |
+| 2026-12-15 | `feat/home-drive` | `feat: speak the chapters over the drive and sweep the paint with scroll` | ✅ verified — `origin/feat/home-drive` = `f884154` |
 
 Branch strategy: `main` is the stable branch; each milestone ships on a
 `feat/*`, `test/*` or `chore/*` branch and merges once its checks pass.
