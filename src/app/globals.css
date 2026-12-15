@@ -20,6 +20,7 @@
   --font-display: var(--font-fraunces), ui-serif, Georgia, serif;
   --font-sans: var(--font-instrument), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, "SFMono-Regular", monospace;
+  --font-brand: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
 
   /* Deliberate restraint: no soft cards anywhere. */
   --radius-xs: 2px;
@@ -239,5 +240,20 @@
     to {
       opacity: 1;
     }
+  }
+
+  /* -------------------------------------------------------------------------
+     The wordmark.
+
+     Archivo on its wide axis, tightly tracked. Used at two extremes — 14px in
+     the header, up to 15rem in the footer — so the tracking is set in em and the
+     optical weight is left to the browser. Not a `label`: the wordmark is the
+     one piece of type on the site that is not instrumentation.
+     ------------------------------------------------------------------------- */
+  .wordmark {
+    font-family: var(--font-brand);
+    font-stretch: 125%;
+    font-weight: 600;
+    letter-spacing: 0.02em;
   }
 }

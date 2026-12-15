@@ -1,4 +1,4 @@
-import { Fraunces, Geist_Mono, Instrument_Sans } from "next/font/google";
+import { Archivo, Fraunces, Geist_Mono, Instrument_Sans } from "next/font/google";
 
 /**
  * VYRA type system.
@@ -7,8 +7,12 @@ import { Fraunces, Geist_Mono, Instrument_Sans } from "next/font/google";
  *           automotive brand; carries the "quiet specialist" positioning.
  * sans    — Instrument Sans: characterful grotesque for body and UI copy.
  * mono    — Geist Mono: instrumentation type for specs, prices and references.
+ * brand   — Archivo, width axis pinned wide: the wordmark only. A wide grotesque
+ *           is the one register that reads as automotive without looking like a
+ *           car advert, and keeping it to the wordmark stops it competing with
+ *           Fraunces for the editorial voice.
  *
- * All three are self-hosted at build time by next/font, so no requests are made
+ * All four are self-hosted at build time by next/font, so no requests are made
  * to Google from the browser.
  */
 
@@ -30,4 +34,12 @@ export const mono = Geist_Mono({
   display: "swap",
 });
 
-export const fontVariables = `${display.variable} ${sans.variable} ${mono.variable}`;
+/** Variable width axis is what gives the wordmark its extended proportions. */
+export const brand = Archivo({
+  subsets: ["latin"],
+  axes: ["wdth"],
+  variable: "--font-archivo",
+  display: "swap",
+});
+
+export const fontVariables = `${display.variable} ${sans.variable} ${mono.variable} ${brand.variable}`;

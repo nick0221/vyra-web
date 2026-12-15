@@ -53,7 +53,7 @@ export function DesignExplorer() {
             })}
           </div>
 
-          <p className="label pointer-events-none absolute inset-x-0 bottom-0 hidden text-center text-ash/60 md:block">
+          <p className="label pointer-events-none absolute inset-x-0 bottom-0 hidden text-center text-ash md:block">
             Drag to rotate · select a marker
           </p>
         </div>
@@ -94,7 +94,7 @@ export function DesignExplorer() {
           })}
         </ul>
 
-        <p className="label mt-6 text-ash/60">
+        <p className="label mt-6 text-ash">
           {active.index} / {String(hotspots.length).padStart(2, "0")} · {active.title}
         </p>
       </div>

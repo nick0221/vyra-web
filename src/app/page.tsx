@@ -61,7 +61,7 @@ export default function HomePage() {
             <p className="label text-ash">
               {site.brand} · {site.model}
             </p>
-            <p className="label hidden text-ash/70 sm:block">
+            <p className="label hidden text-ash sm:block">
               Electric grand tourer · Prototype 001
             </p>
           </div>

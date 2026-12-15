@@ -6,7 +6,7 @@ import { cn } from "@/lib/cn";
 
 /** Underline-only control: the hairline is the whole box. */
 const control =
-  "w-full border-0 border-b border-hairline bg-transparent px-0 py-3 text-base text-bone transition-colors placeholder:text-ash/60 focus:border-bone focus:outline-none";
+  "w-full border-0 border-b border-hairline bg-transparent px-0 py-3 text-base text-bone transition-colors placeholder:text-ash focus:border-bone focus:outline-none";
 
 type FieldMeta = {
   label: string;

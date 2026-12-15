@@ -24,7 +24,7 @@ export function VehicleLoading({ className }: { className?: string }) {
       )}
     >
       <div className="flex flex-col items-center gap-5">
-        <span className="label text-ash/70">Preparing the VELA</span>
+        <span className="label text-ash">Preparing the VELA</span>
         <span className="load-track block h-px w-40 bg-hairline" />
       </div>
     </div>

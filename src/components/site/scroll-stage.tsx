@@ -264,7 +264,7 @@ export function ScrollStage() {
               </dl>
 
               <div className="border-hairline mt-6 flex flex-wrap items-center justify-between gap-6 border-t pt-6">
-                <p className="label hidden text-ash/70 md:block motion-reduce:hidden">
+                <p className="label hidden text-ash md:block motion-reduce:hidden">
                   Scroll to explore
                 </p>
 

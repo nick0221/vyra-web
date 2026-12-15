@@ -123,7 +123,7 @@ export function VehicleViewer({
       )}
 
       {status === "unsupported" && (
-        <p className="label absolute inset-x-0 bottom-0 text-center text-ash/70">
+        <p className="label absolute inset-x-0 bottom-0 text-center text-ash">
           Static profile · 3D unavailable on this device
         </p>
       )}

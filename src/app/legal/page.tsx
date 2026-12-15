@@ -18,7 +18,7 @@ export default function LegalPage() {
         <h1 className="mt-8 max-w-[18ch] font-display text-display-lg leading-[0.94] tracking-[-0.025em] text-balance">
           The plain version.
         </h1>
-        <p className="label mt-8 text-ash/60">Updated 15 December 2026</p>
+        <p className="label mt-8 text-ash">Updated 15 December 2026</p>
       </section>
 
       <div className="mx-auto w-full max-w-[1440px] px-6 pb-24 md:px-10 lg:px-16">

@@ -60,7 +60,7 @@ export default function ContactPage() {
       </section>
 
       <section className="mx-auto w-full max-w-[1440px] px-6 pb-24 md:px-10 lg:px-16">
-        <p className="label border-hairline max-w-[58ch] border-t pt-6 leading-[1.9] text-ash/70">
+        <p className="label border-hairline max-w-[58ch] border-t pt-6 leading-[1.9] text-ash">
           Demo build: messages are recorded locally on this server and written to its log
           rather than emailed. No data leaves the machine.
         </p>

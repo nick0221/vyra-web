@@ -49,7 +49,7 @@ export default function DesignPage() {
       </section>
 
       <section className="mx-auto w-full max-w-[1440px] px-6 pb-24 md:px-10 lg:px-16">
-        <p className="label border-hairline max-w-[54ch] border-t pt-6 leading-[1.9] text-ash/70">
+        <p className="label border-hairline max-w-[54ch] border-t pt-6 leading-[1.9] text-ash">
           Model shown is a pre-production form study. Colours and finishes shown are
           indicative.
         </p>

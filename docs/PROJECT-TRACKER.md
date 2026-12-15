@@ -28,6 +28,16 @@ Last verified build: **passing** (`npm run build`, Next.js 16.5.1, Turbopack)
       is already the hidden one, so nothing flashes. Below the fold the page still
       hands over to `Reveal`, which now takes a `stagger` so the design-intent list
       arrives a row at a time.
+- [x] **M1c Brand, footer and the mobile gap:** the tab icon is the brand mark
+      (`app/icon.svg`, replacing the framework's default `favicon.ico`), the
+      wordmark is Archivo on its wide axis, and the footer closes on it at
+      `clamp(3.5rem,17vw,13rem)`. The audit behind those changes also closed a
+      real hole: below `md` the bar had no navigation at all — the chip only ever
+      opened on hover, which a touch device cannot do — so there is now a
+      full-screen menu sheet (`md:hidden`, Escape to close, focus moved into it,
+      page behind frozen). Muted copy moved off `ash/50–70`, which measured
+      2.3–3.4:1 against basalt and failed AA, onto full `ash` at 5.3:1. The
+      unbranded default 404 is replaced by `app/not-found.tsx`.
 - [x] **M3 Scroll narrative:** Lenis smooth scroll synced to GSAP ScrollTrigger,
       a reusable `Reveal`, and a chapters section whose hairline draws itself as
       you read. No scroll-jacking; reduced motion drops Lenis and the line.

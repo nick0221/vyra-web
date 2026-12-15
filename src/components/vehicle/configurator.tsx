@@ -56,7 +56,7 @@ export function Configurator({
               wheelFinish={optimistic.wheels}
             />
           </div>
-          <p className="label mt-4 text-ash/60">
+          <p className="label mt-4 text-ash">
             Drag to rotate · exterior view only
           </p>
         </div>
@@ -79,7 +79,7 @@ export function Configurator({
 
           <dl className="mt-6 space-y-2">
             <div className="flex items-baseline justify-between gap-6">
-              <dt className="label text-ash/60">Base</dt>
+              <dt className="label text-ash">Base</dt>
               <dd className="spec-figure text-sm text-ash">
                 {formatPrice(pricing.base)}
               </dd>
@@ -89,7 +89,7 @@ export function Configurator({
                 key={item.group}
                 className="flex items-baseline justify-between gap-6"
               >
-                <dt className="label text-ash/60">
+                <dt className="label text-ash">
                   {item.group} · {item.label}
                 </dt>
                 <dd className="spec-figure text-sm text-ash">
@@ -99,7 +99,7 @@ export function Configurator({
             ))}
           </dl>
 
-          <p className="label mt-5 text-ash/50">
+          <p className="label mt-5 text-ash">
             Indicative · excludes taxes and delivery
           </p>
         </div>
@@ -110,7 +110,7 @@ export function Configurator({
               <legend className="label w-full border-hairline border-t pt-6 text-bone">
                 {group.label}
               </legend>
-              <p className="mt-3 max-w-[40ch] text-sm leading-relaxed text-ash/70">
+              <p className="mt-3 max-w-[40ch] text-sm leading-relaxed text-ash">
                 {group.blurb}
                 {!group.exterior && " Carried in the specification; not shown on the model."}
               </p>
@@ -152,7 +152,7 @@ export function Configurator({
                       >
                         {option.label}
                         {option.note && (
-                          <span className="ml-2 text-ash/50">{option.note}</span>
+                          <span className="ml-2 text-ash">{option.note}</span>
                         )}
                       </span>
 

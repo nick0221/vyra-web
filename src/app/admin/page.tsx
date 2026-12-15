@@ -55,7 +55,7 @@ export default async function AdminPage({
       </div>
 
       {bookings.length === 0 ? (
-        <p className="label border-hairline mt-10 border-t pt-6 text-ash/60">
+        <p className="label border-hairline mt-10 border-t pt-6 text-ash">
           Nothing yet. Requests raised on /book appear here.
         </p>
       ) : (
@@ -64,26 +64,26 @@ export default async function AdminPage({
             <li key={booking.id} className="border-hairline border-t py-6">
               <div className="flex flex-wrap items-baseline justify-between gap-3">
                 <span className="spec-figure text-sm text-bone">{booking.reference}</span>
-                <span className="label text-ash/60">{booking.createdAt}</span>
+                <span className="label text-ash">{booking.createdAt}</span>
               </div>
 
               <dl className="mt-4 grid gap-x-8 gap-y-2 sm:grid-cols-2 lg:grid-cols-4">
                 <div>
-                  <dt className="label text-ash/60">Name</dt>
+                  <dt className="label text-ash">Name</dt>
                   <dd className="mt-1 text-sm text-bone">{booking.fullName}</dd>
                 </div>
                 <div>
-                  <dt className="label text-ash/60">Email</dt>
+                  <dt className="label text-ash">Email</dt>
                   <dd className="mt-1 text-sm text-bone">{booking.email}</dd>
                 </div>
                 <div>
-                  <dt className="label text-ash/60">Showroom · date</dt>
+                  <dt className="label text-ash">Showroom · date</dt>
                   <dd className="mt-1 text-sm text-bone">
                     {showroomName(booking.showroomId)} · {booking.preferredDate}
                   </dd>
                 </div>
                 <div>
-                  <dt className="label text-ash/60">Total</dt>
+                  <dt className="label text-ash">Total</dt>
                   <dd className="spec-figure mt-1 text-sm text-bone">
                     {formatPrice(booking.pricing.total)}
                   </dd>
@@ -114,7 +114,7 @@ export default async function AdminPage({
           </div>
 
           {messages.length === 0 ? (
-            <p className="label border-hairline mt-6 border-t pt-6 text-ash/60">
+            <p className="label border-hairline mt-6 border-t pt-6 text-ash">
               Nothing yet. Messages sent on /contact appear here.
             </p>
           ) : (
@@ -123,7 +123,7 @@ export default async function AdminPage({
                 <li key={message.id} className="border-hairline border-t py-6">
                   <div className="flex flex-wrap items-baseline justify-between gap-3">
                     <span className="text-sm text-bone">{message.name}</span>
-                    <span className="label text-ash/60">{message.createdAt}</span>
+                    <span className="label text-ash">{message.createdAt}</span>
                   </div>
                   <p className="label mt-2 text-ash">{message.email}</p>
                   <p className="mt-3 max-w-[70ch] text-sm leading-relaxed text-ash">
@@ -142,7 +142,7 @@ export default async function AdminPage({
           </div>
 
           {topPaths.length === 0 ? (
-            <p className="label border-hairline mt-6 border-t pt-6 text-ash/60">
+            <p className="label border-hairline mt-6 border-t pt-6 text-ash">
               No page views recorded yet.
             </p>
           ) : (

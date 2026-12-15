@@ -45,15 +45,15 @@ export function BookingForm({
 
         <dl className="mt-8 max-w-[36ch] space-y-3">
           <div className="flex items-baseline justify-between gap-6 border-hairline border-b pb-3">
-            <dt className="label text-ash/60">Reference</dt>
+            <dt className="label text-ash">Reference</dt>
             <dd className="spec-figure text-sm text-bone">{state.reference}</dd>
           </div>
           <div className="flex items-baseline justify-between gap-6 border-hairline border-b pb-3">
-            <dt className="label text-ash/60">Showroom</dt>
+            <dt className="label text-ash">Showroom</dt>
             <dd className="spec-figure text-sm text-bone">{state.showroom}</dd>
           </div>
           <div className="flex items-baseline justify-between gap-6 border-hairline border-b pb-3">
-            <dt className="label text-ash/60">Preferred date</dt>
+            <dt className="label text-ash">Preferred date</dt>
             <dd className="spec-figure text-sm text-bone">{state.date}</dd>
           </div>
         </dl>
@@ -131,7 +131,7 @@ export function BookingForm({
         <Button type="submit" disabled={pending}>
           {pending ? "Sending…" : "Request a viewing"}
         </Button>
-        <p className="label max-w-[24ch] text-ash/60">
+        <p className="label max-w-[24ch] text-ash">
           Indicative {formatPrice(pricing.total)} · not an offer
         </p>
       </div>
@@ -162,7 +162,7 @@ export function SpecificationSummary({
           const option = group.options.find((item) => item.id === selection[group.id]);
           return (
             <div key={group.id} className="flex items-baseline justify-between gap-6">
-              <dt className="label text-ash/60">{group.label}</dt>
+              <dt className="label text-ash">{group.label}</dt>
               <dd className="spec-figure text-sm text-ash">{option?.label}</dd>
             </div>
           );

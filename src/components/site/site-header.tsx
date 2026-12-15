@@ -1,8 +1,11 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useEffect, useState, type CSSProperties } from "react";
 
+import { BrandMark } from "@/components/site/brand-mark";
+import { NavOverlay } from "@/components/site/nav-overlay";
 import { cn } from "@/lib/cn";
 import { navigation, primaryCta, site } from "@/lib/site";
 
@@ -30,11 +33,17 @@ const SIDE_OPEN = "max-w-[44rem] max-h-24 opacity-100";
  * around it and restores the full width — links left, model and call to action
  * right. No separate overlay, no scroll lock.
  *
+ * That collapsing gesture is a pointer idea, so it is `md:` and up only; below
+ * `md` a tap cannot hover, so the bar keeps its full width and offers a real menu
+ * button instead of a chip with no links in it.
+ *
  * The scroll listener is passive and rAF-throttled; it only ever flips a
  * boolean, so it costs effectively nothing per frame.
  */
 export function SiteHeader() {
   const [scrolled, setScrolled] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const pathname = usePathname();
 
   useEffect(() => {
     let frame = 0;
@@ -59,75 +68,99 @@ export function SiteHeader() {
   }, []);
 
   return (
-    <header
-      className={cn(
-        "fixed inset-x-0 top-0 z-40 flex justify-center transition-[padding] duration-500 ease-out",
-        scrolled ? "px-4 pt-3" : "px-0 pt-0",
-      )}
-    >
-      <div
-        style={{ "--intro-delay": "80ms" } as CSSProperties}
+    <>
+      <header
         className={cn(
-          "intro group/bar relative flex w-full items-center justify-between overflow-hidden border transition-[max-width,padding,background-color,border-color] duration-500 ease-out",
-          scrolled
-            ? "max-w-[11rem] border-hairline bg-basalt/90 px-4 py-3 backdrop-blur-md hover:max-w-[1440px] hover:px-6 hover:py-3 md:hover:px-10 lg:hover:px-16"
-            : "max-w-[1440px] border-transparent bg-transparent px-6 py-4 md:px-10 lg:px-16",
+          "fixed inset-x-0 top-0 z-40 flex justify-center transition-[padding] duration-500 ease-out",
+          scrolled ? "px-4 pt-3" : "px-0 pt-0",
         )}
       >
         <div
+          style={{ "--intro-delay": "80ms" } as CSSProperties}
           className={cn(
-            "flex items-center overflow-hidden transition-[max-width,max-height,opacity] duration-500 ease-out",
-            scrolled ? SIDE_COLLAPSED : SIDE_OPEN,
+            "intro group/bar relative flex w-full items-center justify-between overflow-hidden border transition-[max-width,padding,background-color,border-color] duration-500 ease-out",
+            scrolled
+              ? "border-hairline bg-basalt/90 px-4 py-3 backdrop-blur-md md:max-w-[11rem] md:hover:max-w-[1440px] md:hover:px-8 lg:hover:px-16"
+              : "max-w-[1440px] border-transparent bg-transparent px-5 py-4 md:px-10 lg:px-16",
           )}
         >
-          <nav aria-label="Primary" className="hidden items-center gap-8 md:flex">
-            {navigation.map((item) => (
-              <Link
-                key={item.href}
-                href={item.href}
-                className="label whitespace-nowrap text-ash transition-colors hover:text-bone"
-              >
-                {item.label}
-              </Link>
-            ))}
-          </nav>
-        </div>
-
-        <Link
-          href="/"
-          className={cn(
-            "label text-[13px] tracking-[0.32em] whitespace-nowrap text-bone",
-            scrolled && "absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2",
-          )}
-          aria-label={`${site.brand} — home`}
-        >
-          {site.brand}
-        </Link>
-
-        <div
-          className={cn(
-            "flex items-center overflow-hidden transition-[max-width,max-height,opacity] duration-500 ease-out",
-            scrolled ? SIDE_COLLAPSED : SIDE_OPEN,
-          )}
-        >
-          <div className="flex items-center gap-6">
-            <span
-              className="label hidden whitespace-nowrap text-ash sm:inline"
-              aria-hidden="true"
-            >
-              {site.model} · 001
-            </span>
-            {primaryCta && (
-              <Link
-                href={primaryCta.href}
-                className="label whitespace-nowrap border border-bone/25 px-4 py-2.5 text-bone transition-colors hover:border-bone hover:bg-bone hover:text-basalt"
-              >
-                {primaryCta.label}
-              </Link>
+          <div
+            className={cn(
+              "hidden items-center overflow-hidden transition-[max-width,max-height,opacity] duration-500 ease-out md:flex",
+              scrolled ? SIDE_COLLAPSED : SIDE_OPEN,
             )}
+          >
+            <nav aria-label="Primary" className="flex items-center gap-8">
+              {navigation.map((item) => (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  aria-current={pathname === item.href ? "page" : undefined}
+                  className={cn(
+                    "label whitespace-nowrap transition-colors hover:text-bone",
+                    pathname === item.href ? "text-bone" : "text-ash",
+                  )}
+                >
+                  {item.label}
+                </Link>
+              ))}
+            </nav>
           </div>
+
+          <Link
+            href="/"
+            aria-label={`${site.brand} — home`}
+            className={cn(
+              "flex items-center gap-2.5 text-bone",
+              scrolled && "md:absolute md:top-1/2 md:left-1/2 md:-translate-x-1/2 md:-translate-y-1/2",
+            )}
+          >
+            <BrandMark className="h-[17px] w-[17px] shrink-0" />
+            <span className="wordmark text-[15px] leading-none">{site.brand}</span>
+          </Link>
+
+          <div
+            className={cn(
+              "hidden items-center overflow-hidden transition-[max-width,max-height,opacity] duration-500 ease-out md:flex",
+              scrolled ? SIDE_COLLAPSED : SIDE_OPEN,
+            )}
+          >
+            <div className="flex items-center gap-6">
+              <span
+                className="label hidden whitespace-nowrap text-ash sm:inline"
+                aria-hidden="true"
+              >
+                {site.model} · 001
+              </span>
+              {primaryCta && (
+                <Link
+                  href={primaryCta.href}
+                  className="label whitespace-nowrap border border-bone/25 px-4 py-2.5 text-bone transition-colors hover:border-bone hover:bg-bone hover:text-basalt"
+                >
+                  {primaryCta.label}
+                </Link>
+              )}
+            </div>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => setMenuOpen(true)}
+            aria-label="Open menu"
+            aria-expanded={menuOpen}
+            aria-controls="site-menu"
+            className="label flex items-center gap-2.5 text-bone md:hidden"
+          >
+            Menu
+            <span aria-hidden="true" className="flex flex-col gap-[5px]">
+              <span className="block h-px w-5 bg-current" />
+              <span className="block h-px w-5 bg-current" />
+            </span>
+          </button>
         </div>
-      </div>
-    </header>
+      </header>
+
+      <NavOverlay open={menuOpen} onClose={() => setMenuOpen(false)} />
+    </>
   );
 }
