@@ -4,6 +4,7 @@ import dynamic from "next/dynamic";
 import { useState, useSyncExternalStore, type RefObject } from "react";
 
 import { cn } from "@/lib/cn";
+import { VehicleLoading } from "@/components/vehicle/vehicle-loading";
 import { VehicleSilhouette } from "@/components/vehicle/vehicle-silhouette";
 
 const VehicleScene = dynamic(() => import("@/components/three/vehicle-scene"), {
@@ -45,10 +46,11 @@ function subscribeMotion(onChange: () => void) {
 /**
  * Progressive 3D viewer.
  *
- * - Server render and first paint show the SVG profile drawn from the same
- *   geometry data, so there is never an empty box.
- * - WebGL support is probed on the client; if it is missing the SVG stays put.
- * - The canvas fades in over the profile once the first frame is ready.
+ * - Server render and first paint show the styled loading lockup, so there is
+ *   never an empty box and never a line drawing standing in for the car.
+ * - WebGL support is probed on the client; if it is missing the SVG profile takes
+ *   over permanently, labelled as such.
+ * - The canvas fades in over the loader once the first frame is ready.
  * - Reduced motion keeps the model interactive but stops the renderer from
  *   running a continuous frame loop.
  */
@@ -92,12 +94,13 @@ export function VehicleViewer({
           : "VYRA VELA, a low-slung electric grand tourer shown in three-quarter view. Drag to rotate the model."
       }
     >
-      <VehicleSilhouette
-        className={cn(
-          "absolute inset-0 h-full w-full text-bone transition-opacity duration-700",
-          hasFrame ? "opacity-0" : "opacity-100",
-        )}
-      />
+      {status !== "unsupported" && (
+        <VehicleLoading className={hasFrame ? "opacity-0" : "opacity-100"} />
+      )}
+
+      {status === "unsupported" && (
+        <VehicleSilhouette className="absolute inset-0 h-full w-full text-bone" />
+      )}
 
       {status === "supported" && (
         <div

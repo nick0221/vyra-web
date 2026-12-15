@@ -84,6 +84,12 @@ Last verified build: **passing** (`npm run build`, Next.js 16.5.1, Turbopack)
       lens; only the painted shell, the wheels, the glazing and the lights are
       retuned. A studio environment built from light boxes (no HDRI file, no
       licensed asset) draws the flank highlights.
+- [x] **M2c Loading state:** the pre-load slot used to show the SVG profile, which
+      read as a line drawing of a car standing in for the product. It now shows a
+      brand lockup over a hairline track with a copper segment walking it
+      (`.load-track`), drawn on the page's own basalt so it fades out on the first
+      rendered frame with no flash. The SVG profile is kept only for what it is
+      actually good at: the permanent experience when WebGL is missing.
 - [x] **M4 Design exploration:** `/design` route with the model and six numbered
       markers projected from real world-space anchors in `src/lib/vehicle/hotspots.ts`.
       Markers are ordinary DOM buttons in an overlay the scene positions each

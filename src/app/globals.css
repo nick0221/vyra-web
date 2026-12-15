@@ -143,4 +143,54 @@
     transform: translate3d(0, 0, 0);
     filter: blur(0);
   }
+
+  /* -------------------------------------------------------------------------
+     Loading state for the 3D stage.
+
+     A hairline track with a copper segment walking it. Restrained on purpose —
+     no spinner, no rounded corners, no pulsing — because it sits over the hero
+     while the model is fetched, and it should read as the room being lit rather
+     than as a placeholder box. It is drawn on the page's own basalt so it can
+     fade out without a flash.
+
+     Under reduced motion the walk is dropped for a steady lit track, so the
+     state is still legible without anything moving.
+     ------------------------------------------------------------------------- */
+  .load-track {
+    position: relative;
+    overflow: hidden;
+  }
+
+  .load-track::after {
+    content: "";
+    position: absolute;
+    inset-block: 0;
+    left: 0;
+    width: 30%;
+    background: linear-gradient(
+      90deg,
+      transparent 0%,
+      var(--color-copper-bright) 50%,
+      transparent 100%
+    );
+    animation: load-sweep 1600ms cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  }
+
+  @keyframes load-sweep {
+    from {
+      transform: translate3d(-100%, 0, 0);
+    }
+    to {
+      transform: translate3d(400%, 0, 0);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .load-track::after {
+      animation: none;
+      width: 100%;
+      transform: none;
+      opacity: 0.45;
+    }
+  }
 }

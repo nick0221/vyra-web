@@ -10,10 +10,10 @@ import {
 /**
  * Static side profile drawn from the same section table as the 3D body.
  *
- * It is the server-rendered frame before the canvas hydrates, and the permanent
- * experience when WebGL is unavailable or the visitor prefers reduced motion.
- * Because it derives from the same data, the fallback can never drift out of
- * sync with the 3D model.
+ * It is the permanent experience when WebGL is unavailable, and derives from the
+ * same data as the 3D body so it can never drift out of sync with it. The
+ * in-between state — while the 3D scene is still loading — is `VehicleLoading`,
+ * not this.
  */
 export function VehicleSilhouette({
   className,
